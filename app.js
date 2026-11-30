@@ -1,5 +1,24 @@
 document.addEventListener('DOMContentLoaded', () => {
     // =========================================================================
+    // Inline SVG Icons (Zero external font/CDN dependencies)
+    // =========================================================================
+    const ICONS = {
+        refresh: '<svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>',
+        spinner: '<svg class="icon spin" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>',
+        lock: '<svg class="icon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+        edit: '<svg class="icon" viewBox="0 0 24 24"><path d="M16.5 3.5L20.5 7.5L8.5 19.5L4 20.5L5 16Z"/><line x1="13.5" y1="6.5" x2="17.5" y2="10.5"/></svg>',
+        sun: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><line x1="12" y1="2.2" x2="12" y2="4.8"/><line x1="12" y1="19.2" x2="12" y2="21.8"/><line x1="2.2" y1="12" x2="4.8" y2="12"/><line x1="19.2" y1="12" x2="21.8" y2="12"/><line x1="5.07" y1="5.07" x2="6.91" y2="6.91"/><line x1="17.09" y1="17.09" x2="18.93" y2="18.93"/><line x1="5.07" y1="18.93" x2="6.91" y2="17.09"/><line x1="17.09" y1="6.91" x2="18.93" y2="5.07"/></svg>',
+        moon: '<svg class="icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>',
+        trash: '<svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg>',
+        arrowUp: '<svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>',
+        arrowDown: '<svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>',
+        chevronUp: '<svg class="icon" viewBox="0 0 24 24"><polyline points="6.5 14.5 12 9 17.5 14.5"/></svg>',
+        chevronDown: '<svg class="icon" viewBox="0 0 24 24"><polyline points="6.5 9.5 12 15 17.5 9.5"/></svg>',
+        inbox: '<svg class="icon" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
+        bolt: '<svg class="icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+    };
+
+    // =========================================================================
     // DOM Elements
     // =========================================================================
     const geminiKeyInput = document.getElementById('geminiKey');
@@ -31,10 +50,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const logContainer = document.getElementById('log');
 
     const editModeToggleBtn = document.getElementById('editModeToggleBtn');
-    const editModeIcon = document.getElementById('editModeIcon');
+    const editModeIconSlot = document.getElementById('editModeIconSlot');
     const editModeLabel = document.getElementById('editModeLabel');
     const themeToggleBtn = document.getElementById('themeToggleBtn');
-    const themeIcon = document.getElementById('themeIcon');
+    const themeIconSlot = document.getElementById('themeIconSlot');
     const shortcutsBtn = document.getElementById('shortcutsBtn');
 
     // KPI Cards
@@ -71,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const clearSearchInputBtn = document.getElementById('clearSearchInput');
     const rowCountPill = document.getElementById('rowCountPill');
     const fetchBtn = document.getElementById('fetchBtn');
-    const fetchBtnIcon = document.getElementById('fetchBtnIcon');
+    const fetchBtnIconSlot = document.getElementById('fetchBtnIconSlot');
     const fetchBtnText = document.getElementById('fetchBtnText');
     const tableCard = document.getElementById('tableCard');
     const tableHeader = document.getElementById('tableHeader');
@@ -82,6 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const crossModalTitle = document.getElementById('crossModalTitle');
     const crossModalSubtitle = document.getElementById('crossModalSubtitle');
     const crossDateInput = document.getElementById('crossDateInput');
+    const crossDatePreview = document.getElementById('crossDatePreview');
     const quickYesterdayBtn = document.getElementById('quickYesterday');
     const quickTodayBtn = document.getElementById('quickToday');
     const quickTomorrowBtn = document.getElementById('quickTomorrow');
@@ -93,6 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeShortcutsBtn = document.getElementById('closeShortcutsBtn');
 
     // Bottom Status Bar
+    const offlineBadge = document.getElementById('offlineBadge');
     const statusMessageLabel = document.getElementById('statusMessageLabel');
 
     // =========================================================================
@@ -164,7 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Per-tab compact data: rows = [ [ [valStr, hexColor], ... ], ... ]
     const tabData = [[], []];
-    const activeDrawer = [0, 0]; // 0=none, 1=red, 2=undecided, 3=today
+    const activeDrawer = [0, 0];
     const sortState = [
         { col: -1, dir: 'none' },
         { col: -1, dir: 'none' }
@@ -175,17 +196,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let cachedAccessToken = null;
     let tokenExpiresAt = 0;
 
-    // Cross date modal state + reusable Flatpickr instance
+    // Cross date modal state
     let pendingCrossContext = null;
-    let modalPicker = null;
-    if (typeof flatpickr === 'function' && crossDateInput) {
-        modalPicker = flatpickr(crossDateInput, {
-            dateFormat: 'd-M-Y',
-            defaultDate: new Date(),
-            allowInput: true,
-            disableMobile: true
-        });
-    }
 
     // =========================================================================
     // Date, Color & Compact Cache Helpers
@@ -196,6 +208,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const month = MONTHS[date.getMonth()];
         const year = date.getFullYear();
         return `${day}-${month}-${year}`;
+    }
+
+    function toInputDateISO(date) {
+        if (!date || isNaN(date.getTime())) return '';
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function fromInputDateISO(isoStr) {
+        const m = String(isoStr ?? '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return null;
+        return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
     }
 
     function serialToFormattedDate(serial) {
@@ -226,7 +252,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const s = String(str ?? '').trim();
         if (!s) return null;
 
-        // DD-MMM-YYYY
         const m1 = s.match(/^(\d{1,2})[-/\s]([A-Za-z]{3})[-/\s](\d{4})$/);
         if (m1) {
             const monthIdx = MONTHS.findIndex(m => m.toLowerCase() === m1[2].toLowerCase());
@@ -235,11 +260,13 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // DD/MM/YYYY or DD-MM-YYYY
         const m2 = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
         if (m2) {
             return new Date(parseInt(m2[3], 10), parseInt(m2[2], 10) - 1, parseInt(m2[1], 10));
         }
+
+        const iso = fromInputDateISO(s);
+        if (iso) return iso;
 
         const parsed = new Date(s);
         return isNaN(parsed.getTime()) ? null : parsed;
@@ -363,11 +390,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function normalizeCachedRows(raw) {
         if (!Array.isArray(raw) || raw.length === 0) return [];
-        // Legacy Google Sheets rowData format: [ { values: [...] }, ... ]
         if (raw[0] && !Array.isArray(raw[0]) && Array.isArray(raw[0].values)) {
             return rowDataToCompactRows(raw);
         }
-        // Compact format: [ [ [val, hex], ... ], ... ]
         return raw.map(row => {
             if (!Array.isArray(row)) return [];
             return row.map(cell => {
@@ -399,7 +424,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // =========================================================================
-    // Logging & Theme
+    // Logging, Offline Status & Theme
     // =========================================================================
     function log(message) {
         const text = String(message ?? '');
@@ -414,10 +439,29 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function updateOnlineStatus(announce = false) {
+        const online = navigator.onLine !== false;
+        if (offlineBadge) {
+            offlineBadge.classList.toggle('hidden', online);
+        }
+        if (!online) {
+            if (announce) {
+                log('Offline — showing cached data.');
+            } else if (statusMessageLabel && statusMessageLabel.textContent === 'Ready') {
+                statusMessageLabel.textContent = 'Offline — showing cached data';
+            }
+        } else if (announce) {
+            log('Connection restored.');
+        }
+    }
+
+    window.addEventListener('online', () => updateOnlineStatus(true));
+    window.addEventListener('offline', () => updateOnlineStatus(true));
+
     function applyTheme() {
         document.documentElement.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
-        if (themeIcon) {
-            themeIcon.className = isDarkMode ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        if (themeIconSlot) {
+            themeIconSlot.innerHTML = isDarkMode ? ICONS.sun : ICONS.moon;
         }
         if (themeToggleBtn) {
             themeToggleBtn.title = isDarkMode ? 'Switch to Light Theme' : 'Switch to Dark Theme';
@@ -509,8 +553,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (editModeToggleBtn) {
             editModeToggleBtn.classList.toggle('btn-warning', isEditMode);
         }
-        if (editModeIcon) {
-            editModeIcon.className = isEditMode ? 'fa-solid fa-pen-to-square' : 'fa-solid fa-lock';
+        if (editModeIconSlot) {
+            editModeIconSlot.innerHTML = isEditMode ? ICONS.edit : ICONS.lock;
         }
         if (editModeLabel) {
             editModeLabel.textContent = isEditMode ? 'Edit: ON' : 'Edit: OFF';
@@ -549,8 +593,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (fetchBtn) {
             fetchBtn.disabled = syncing;
         }
-        if (fetchBtnIcon) {
-            fetchBtnIcon.className = syncing ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-rotate';
+        if (fetchBtnIconSlot) {
+            fetchBtnIconSlot.innerHTML = syncing ? ICONS.spinner : ICONS.refresh;
         }
         if (fetchBtnText) {
             fetchBtnText.textContent = syncing ? 'Syncing...' : `Sync ${tab.tabTitle}`;
@@ -582,43 +626,51 @@ document.addEventListener('DOMContentLoaded', () => {
     // Settings Load / Save / Clear
     // =========================================================================
     function loadSettings() {
-        geminiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
-        geminiModelInput.value = localStorage.getItem('gemini_model') || 'gemini-3.1-flash-lite-preview';
-        spreadsheetIdInput.value = localStorage.getItem('spreadsheet_id') || '';
-        serviceAccountInput.value = localStorage.getItem('service_account_json') || '';
+        try {
+            geminiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
+            geminiModelInput.value = localStorage.getItem('gemini_model') || 'gemini-3.1-flash-lite-preview';
+            spreadsheetIdInput.value = localStorage.getItem('spreadsheet_id') || '';
+            serviceAccountInput.value = localStorage.getItem('service_account_json') || '';
 
-        // Legacy cache migration
-        const legacyCached = localStorage.getItem('cached_sheet_data');
-        if (legacyCached && !localStorage.getItem('cached_sheet_data_2026')) {
-            localStorage.setItem('cached_sheet_data_2026', legacyCached);
-        }
+            const legacyCached = localStorage.getItem('cached_sheet_data');
+            if (legacyCached && !localStorage.getItem('cached_sheet_data_2026')) {
+                localStorage.setItem('cached_sheet_data_2026', legacyCached);
+            }
 
-        // Load & normalize compact caches for both tabs
-        TABS_CONFIG.forEach((tab, idx) => {
-            const rawStr = localStorage.getItem(tab.cacheKey);
-            if (rawStr) {
-                try {
-                    const parsed = JSON.parse(rawStr);
-                    const wasLegacy = Array.isArray(parsed) && parsed.length > 0 && !Array.isArray(parsed[0]) && Array.isArray(parsed[0].values);
-                    tabData[idx] = normalizeCachedRows(parsed);
-                    if (wasLegacy) {
-                        saveTabCache(idx);
+            TABS_CONFIG.forEach((tab, idx) => {
+                const rawStr = localStorage.getItem(tab.cacheKey);
+                if (rawStr) {
+                    try {
+                        const parsed = JSON.parse(rawStr);
+                        const wasLegacy = Array.isArray(parsed) && parsed.length > 0 && !Array.isArray(parsed[0]) && Array.isArray(parsed[0].values);
+                        tabData[idx] = normalizeCachedRows(parsed);
+                        if (wasLegacy) {
+                            saveTabCache(idx);
+                        }
+                    } catch (e) {
+                        console.error(`Failed to parse cache for ${tab.tabTitle}`, e);
+                        tabData[idx] = [];
                     }
-                } catch (e) {
-                    console.error(`Failed to parse cache for ${tab.tabTitle}`, e);
+                } else {
                     tabData[idx] = [];
                 }
-            } else {
-                tabData[idx] = [];
-            }
-        });
+            });
+        } catch (e) {
+            console.error('Error loading settings/cache:', e);
+        }
 
         applyTheme();
         updateSyncButtonUI();
         renderActiveTab();
+        updateOnlineStatus(false);
+
         const activeTab = TABS_CONFIG[currentTabIndex];
-        if (tabData[currentTabIndex].length > 0) {
-            log(`Loaded ${getValidRowCount(currentTabIndex)} cached rows for '${activeTab.tabTitle}'.`);
+        const rowCount = getValidRowCount(currentTabIndex);
+        if (rowCount > 0) {
+            const suffix = navigator.onLine === false ? ' (offline cache)' : '';
+            log(`Loaded ${rowCount} cached rows for '${activeTab.tabTitle}'${suffix}.`);
+        } else if (navigator.onLine === false) {
+            log('Offline — no cached rows saved yet.');
         } else {
             log('Ready');
         }
@@ -743,8 +795,55 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // =========================================================================
-    // Google OAuth Token Caching & Authorized Fetch (with 401 Retry)
+    // Native Web Crypto RS256 JWT Signing & Google OAuth (Zero jsrsasign CDN)
     // =========================================================================
+    function bytesToBase64Url(bytes) {
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) {
+            binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function strToBase64Url(str) {
+        return bytesToBase64Url(new TextEncoder().encode(str));
+    }
+
+    function pemToPkcs8Bytes(pem) {
+        const cleaned = String(pem || '')
+            .replace(/\\n/g, '\n')
+            .replace(/-----BEGIN [^-]+-----/g, '')
+            .replace(/-----END [^-]+-----/g, '')
+            .replace(/\s+/g, '');
+        const binary = atob(cleaned);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
+    }
+
+    async function signJwtRS256(headerObj, payloadObj, pemPrivateKey) {
+        if (!window.crypto || !window.crypto.subtle) {
+            throw new Error('Web Crypto API is unavailable in this WebView.');
+        }
+        const signingInput = `${strToBase64Url(JSON.stringify(headerObj))}.${strToBase64Url(JSON.stringify(payloadObj))}`;
+        const keyBytes = pemToPkcs8Bytes(pemPrivateKey);
+        const cryptoKey = await window.crypto.subtle.importKey(
+            'pkcs8',
+            keyBytes.buffer,
+            { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+            false,
+            ['sign']
+        );
+        const signatureBuf = await window.crypto.subtle.sign(
+            'RSASSA-PKCS1-v1_5',
+            cryptoKey,
+            new TextEncoder().encode(signingInput)
+        );
+        return `${signingInput}.${bytesToBase64Url(new Uint8Array(signatureBuf))}`;
+    }
+
     function getServiceAccount() {
         const raw = serviceAccountInput.value.trim();
         if (!raw) {
@@ -772,7 +871,7 @@ document.addEventListener('DOMContentLoaded', () => {
             iat: now
         };
 
-        const sJWT = KJUR.jws.JWS.sign('RS256', JSON.stringify(header), JSON.stringify(payload), sa.private_key);
+        const sJWT = await signJwtRS256(header, payload, sa.private_key);
         const resp = await fetch('https://oauth2.googleapis.com/token', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -872,6 +971,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function handleExtractAndSync() {
+        if (navigator.onLine === false) {
+            alert('You are currently offline. Connect to the internet to extract and sync.');
+            return;
+        }
         const invoiceIds = invoiceIdsInput.value.trim().split(/[,\n]+/).map(id => id.trim()).filter(Boolean);
         const geminiKey = geminiKeyInput.value.trim();
         const geminiModel = geminiModelInput.value.trim() || 'gemini-3.1-flash-lite-preview';
@@ -886,7 +989,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             processBtn.disabled = true;
-            processBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+            processBtn.innerHTML = `${ICONS.spinner} Processing...`;
 
             let base64Image = null;
             if (selectedFile) {
@@ -919,7 +1022,7 @@ document.addEventListener('DOMContentLoaded', () => {
             alert(err.message);
         } finally {
             processBtn.disabled = false;
-            processBtn.innerHTML = '<i class="fa-solid fa-bolt"></i>Extract &amp; Sync';
+            processBtn.innerHTML = `${ICONS.bolt} Extract &amp; Sync`;
         }
     }
 
@@ -1007,6 +1110,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function syncTab(tabIdx) {
         if (tabIdx < 0 || tabIdx >= TABS_CONFIG.length) return;
+        const tab = TABS_CONFIG[tabIdx];
+
+        if (navigator.onLine === false) {
+            log(`Offline — showing cached data for '${tab.tabTitle}'.`);
+            return;
+        }
+
         const spreadsheetId = spreadsheetIdInput.value.trim();
         if (!spreadsheetId || !serviceAccountInput.value.trim()) {
             alert('Please provide Spreadsheet ID and Service Account JSON in Settings.');
@@ -1015,7 +1125,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (tabSyncing[tabIdx]) return;
 
-        const tab = TABS_CONFIG[tabIdx];
         const t0 = performance.now();
         tabSyncing[tabIdx] = true;
         if (tabIdx === currentTabIndex) updateSyncButtonUI();
@@ -1129,7 +1238,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // Fast Delta Sync Phase 2: Coalesced background colors for active/changed/tail rows
+            // Fast Delta Sync Phase 2: Coalesced background colors
             let colorRanges;
             if (newCount > 50 && rowsNeedingColors.length > Math.floor((newCount * 6) / 10)) {
                 const sheetRef = tab.sheetName.includes(' ') ? `'${tab.sheetName}'` : tab.sheetName;
@@ -1335,7 +1444,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // Compute alerts in natural sheet order (0 .. n-1), matching MainWindow.cpp
         for (let i = 0; i < rows.length; i++) {
             const row = rows[i];
             if (!row || row.length === 0) continue;
@@ -1435,7 +1543,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const updateChevron = (el, count, active) => {
             if (!el) return;
             el.classList.toggle('hidden', count === 0);
-            el.className = `fa-solid ${active ? 'fa-chevron-up' : 'fa-chevron-down'} kpi-chevron${count === 0 ? ' hidden' : ''}`;
+            el.innerHTML = count > 0 ? (active ? ICONS.chevronUp : ICONS.chevronDown) : '';
         };
         updateChevron(kpiRedChevron, redCount, d === 1);
         updateChevron(kpiUndecidedChevron, undecidedCount, d === 2);
@@ -1599,7 +1707,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const td = document.createElement('td');
             td.colSpan = 10;
             td.className = 'empty-table-cell';
-            td.innerHTML = `<i class="fa-solid fa-inbox" style="margin-right: 6px;"></i>No data loaded for ${tab.tabTitle}. Tap "Sync ${tab.tabTitle}" to load.`;
+            td.innerHTML = `${ICONS.inbox} <span style="margin-left: 6px;">No data loaded for ${tab.tabTitle}. Tap "Sync ${tab.tabTitle}" to load.</span>`;
             tr.appendChild(td);
             tableBody.appendChild(tr);
             return;
@@ -1611,7 +1719,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const { colMap, validRows, refNoColIdx, crossColIdx } = analysis;
         const sort = sortState[currentTabIndex];
 
-        // Render Header Row
         colMap.forEach(col => {
             const th = document.createElement('th');
             if (col.name.includes('GROSS') || col.name.includes('AMOUNT')) {
@@ -1622,9 +1729,10 @@ document.addEventListener('DOMContentLoaded', () => {
             th.appendChild(labelSpan);
 
             if (sort.col === col.index && sort.dir !== 'none') {
-                const icon = document.createElement('i');
-                icon.className = `fa-solid ${sort.dir === 'asc' ? 'fa-arrow-up' : 'fa-arrow-down'} sort-indicator`;
-                th.appendChild(icon);
+                const sortSpan = document.createElement('span');
+                sortSpan.className = 'sort-indicator';
+                sortSpan.innerHTML = sort.dir === 'asc' ? ICONS.arrowUp : ICONS.arrowDown;
+                th.appendChild(sortSpan);
             }
 
             th.addEventListener('click', () => toggleColumnSort(col.index));
@@ -1636,14 +1744,12 @@ document.addEventListener('DOMContentLoaded', () => {
         actionTh.className = 'col-action';
         tableHeader.appendChild(actionTh);
 
-        // Search filter
         const searchTerm = searchInput.value.toLowerCase().trim();
         let displayRows = validRows.filter(item => {
             if (!searchTerm) return true;
             return item.row.some(cell => String(cell?.[0] ?? '').toLowerCase().includes(searchTerm));
         });
 
-        // Sort if user clicked a column
         if (sort.col !== -1 && sort.dir !== 'none') {
             const targetColObj = colMap.find(c => c.index === sort.col);
             const colName = targetColObj ? targetColObj.name : '';
@@ -1658,7 +1764,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // Update Row Count Pill
         const totalValid = validRows.length;
         const visibleCount = displayRows.length;
         rowCountPill.textContent = visibleCount === totalValid
@@ -1688,7 +1793,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 tr.classList.add('mobile-unpassed-row');
             }
 
-            // Data columns
             colMap.forEach(col => {
                 const td = document.createElement('td');
                 td.setAttribute('data-label', col.name);
@@ -1728,7 +1832,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 tr.appendChild(td);
             });
 
-            // Action Cell
             const actionTd = document.createElement('td');
             actionTd.className = 'action-cell';
             actionTd.setAttribute('data-label', tab.actionColTitle);
@@ -1763,7 +1866,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     clearBtn.type = 'button';
                     clearBtn.className = 'btn-cell-clear';
                     clearBtn.title = `Delete container records for ${invVal}`;
-                    clearBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                    clearBtn.innerHTML = ICONS.trash;
                     clearBtn.addEventListener('click', (e) => {
                         e.stopPropagation();
                         deleteContainerRow(invVal, clearBtn);
@@ -1798,8 +1901,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // =========================================================================
-    // Cross / Revise Date Modal
+    // Cross / Revise Date Modal (Native HTML5 Date Input)
     // =========================================================================
+    function updateCrossDatePreview() {
+        if (!crossDatePreview) return;
+        const parsed = fromInputDateISO(crossDateInput.value);
+        crossDatePreview.textContent = parsed ? formatDateDDMMMYYYY(parsed) : '—';
+    }
+
+    if (crossDateInput) {
+        crossDateInput.addEventListener('input', updateCrossDatePreview);
+        crossDateInput.addEventListener('change', updateCrossDatePreview);
+    }
+
     function openCrossModal(tabIdx, originalRowIndex, invoiceId, currentVal) {
         const tab = TABS_CONFIG[tabIdx];
         pendingCrossContext = { tabIdx, originalRowIndex, invoiceId, currentVal };
@@ -1808,11 +1922,8 @@ document.addEventListener('DOMContentLoaded', () => {
         crossModalSubtitle.textContent = `Invoice ${invoiceId || 'N/A'}  ·  ${tab.tabTitle}`;
 
         const initialDate = parseFlexibleDate(currentVal) || new Date();
-        if (modalPicker) {
-            modalPicker.setDate(initialDate, true);
-        } else {
-            crossDateInput.value = formatDateDDMMMYYYY(initialDate);
-        }
+        crossDateInput.value = toInputDateISO(initialDate);
+        updateCrossDatePreview();
 
         crossDateModal.classList.remove('hidden');
     }
@@ -1825,11 +1936,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function setQuickDateOffset(days) {
         const d = new Date();
         d.setDate(d.getDate() + days);
-        if (modalPicker) {
-            modalPicker.setDate(d, true);
-        } else {
-            crossDateInput.value = formatDateDDMMMYYYY(d);
-        }
+        crossDateInput.value = toInputDateISO(d);
+        updateCrossDatePreview();
     }
 
     quickYesterdayBtn.addEventListener('click', () => setQuickDateOffset(-1));
@@ -1842,9 +1950,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     crossConfirmBtn.addEventListener('click', async () => {
         if (!pendingCrossContext) return;
+        if (navigator.onLine === false) {
+            alert('You are currently offline. Connect to the internet to update Google Sheets.');
+            return;
+        }
         const { tabIdx, originalRowIndex, invoiceId } = pendingCrossContext;
         const tab = TABS_CONFIG[tabIdx];
-        const selectedDate = crossDateInput.value.trim();
+        const parsed = fromInputDateISO(crossDateInput.value);
+        const selectedDate = parsed ? formatDateDDMMMYYYY(parsed) : '';
 
         if (!selectedDate) {
             alert('Please select a date first.');
@@ -1882,7 +1995,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(`Google Sheets Update error: ${error.error?.message || resp.statusText}`);
             }
 
-            // Patch local cache immediately
             const rows = tabData[tabIdx];
             const row = rows[originalRowIndex - 1];
             if (row) {
@@ -1909,6 +2021,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Container Deletion / Clear Feature from CONTAINER sheet
     // =========================================================================
     async function deleteContainerRow(invoiceId, btnEl) {
+        if (navigator.onLine === false) {
+            alert('You are currently offline. Connect to the internet to delete records.');
+            return;
+        }
         const spreadsheetId = spreadsheetIdInput.value.trim();
         if (!spreadsheetId || !serviceAccountInput.value.trim()) {
             alert('Please provide Spreadsheet ID and Service Account JSON in Settings.');
@@ -1926,7 +2042,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             if (btnEl) {
                 btnEl.disabled = true;
-                btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                btnEl.innerHTML = ICONS.spinner;
             }
 
             const sa = getServiceAccount();
@@ -2004,7 +2120,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } finally {
             if (btnEl) {
                 btnEl.disabled = false;
-                btnEl.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                btnEl.innerHTML = ICONS.trash;
             }
         }
     }

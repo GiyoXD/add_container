@@ -4,10 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Vision Logistics Data Entry</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://kjur.github.io/jsrsasign/jsrsasign-all-min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        try {
+            if (localStorage.getItem('ui_dark_mode') === 'true') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        } catch (e) {}
+    </script>
     <style>
         :root {
             --canvas-bg: #f4f6fa;
@@ -87,6 +90,7 @@
         }
 
         [data-theme="dark"] {
+            color-scheme: dark;
             --canvas-bg: #0b1120;
             --surface-bg: #111827;
             --subtle-bg: #0f172a;
@@ -181,13 +185,41 @@
 
         body {
             padding-top: calc(12px + env(safe-area-inset-top));
-            padding-bottom: calc(48px + env(safe-area-inset-bottom));
+            padding-bottom: calc(50px + env(safe-area-inset-bottom));
             padding-left: calc(14px + env(safe-area-inset-left));
             padding-right: calc(14px + env(safe-area-inset-right));
         }
 
         .hidden {
             display: none !important;
+        }
+
+        .icon {
+            width: 1em;
+            height: 1em;
+            display: inline-block;
+            vertical-align: -0.14em;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        .icon-slot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .spin {
+            animation: spin 0.9s linear infinite;
         }
 
         .app-shell {
@@ -518,6 +550,9 @@
             color: var(--text-muted);
             text-decoration: none;
             font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
         }
 
         .ai-url-link:hover {
@@ -572,7 +607,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.05rem;
+            font-size: 1.15rem;
             flex-shrink: 0;
         }
 
@@ -598,9 +633,11 @@
         }
 
         .kpi-chevron {
-            font-size: 0.75rem;
+            font-size: 0.85rem;
             color: var(--text-muted);
             flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
         }
 
         .kpi-val-row {
@@ -625,7 +662,6 @@
             text-overflow: ellipsis;
         }
 
-        /* KPI Accent Variants */
         .kpi-slate .kpi-icon-badge {
             background-color: var(--kpi-slate-icon-bg);
             color: var(--kpi-slate-accent);
@@ -814,12 +850,13 @@
             top: 50%;
             transform: translateY(-50%);
             color: var(--text-muted);
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             pointer-events: none;
+            display: inline-flex;
         }
 
         .search-input {
-            padding-left: 32px;
+            padding-left: 33px;
             padding-right: 30px;
             min-height: 36px;
         }
@@ -834,8 +871,10 @@
             color: var(--text-muted);
             cursor: pointer;
             padding: 4px 6px;
-            font-size: 0.9rem;
+            font-size: 0.95rem;
             line-height: 1;
+            display: inline-flex;
+            align-items: center;
         }
 
         .clear-search-btn:hover {
@@ -900,8 +939,10 @@
 
         .sort-indicator {
             margin-left: 5px;
-            font-size: 0.7rem;
+            font-size: 0.78rem;
             color: var(--active-text);
+            display: inline-flex;
+            vertical-align: middle;
         }
 
         #resultsTable tbody tr {
@@ -1042,7 +1083,7 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            font-size: 0.78rem;
+            font-size: 0.85rem;
         }
         .btn-cell-clear:hover { background-color: #dc2626; }
 
@@ -1096,7 +1137,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1rem;
+            font-size: 1.05rem;
             flex-shrink: 0;
         }
 
@@ -1111,6 +1152,25 @@
             font-size: 0.78rem;
             color: var(--text-muted);
             margin-top: 2px;
+        }
+
+        .date-preview-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 6px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .date-preview-badge {
+            background-color: var(--subtle-bg);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-weight: 600;
         }
 
         .quick-date-row {
@@ -1147,7 +1207,7 @@
         }
 
         /* =====================================================================
-           Bottom Status Bar
+           Bottom Status Bar & Offline Indicator
            ===================================================================== */
         .status-bar {
             position: fixed;
@@ -1162,8 +1222,28 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
             z-index: 1000;
+        }
+
+        .status-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .offline-badge {
+            background-color: var(--pill-amber-bg);
+            border: 1px solid var(--pill-amber-border);
+            color: var(--pill-amber-text);
+            border-radius: 10px;
+            padding: 1px 8px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .status-message {
@@ -1177,48 +1257,6 @@
             white-space: nowrap;
             flex-shrink: 0;
             opacity: 0.85;
-        }
-
-        /* =====================================================================
-           Dark Mode Flatpickr Theme
-           ===================================================================== */
-        [data-theme="dark"] .flatpickr-calendar {
-            background: #111827;
-            border: 1px solid #334155;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
-            color: #f8fafc;
-        }
-        [data-theme="dark"] .flatpickr-months .flatpickr-month,
-        [data-theme="dark"] .flatpickr-current-month .flatpickr-monthDropdown-months,
-        [data-theme="dark"] .flatpickr-weekdays,
-        [data-theme="dark"] span.flatpickr-weekday {
-            background: #111827;
-            color: #cbd5e1;
-        }
-        [data-theme="dark"] .flatpickr-months .flatpickr-prev-month,
-        [data-theme="dark"] .flatpickr-months .flatpickr-next-month {
-            color: #cbd5e1;
-            fill: #cbd5e1;
-        }
-        [data-theme="dark"] .flatpickr-day {
-            color: #e2e8f0;
-        }
-        [data-theme="dark"] .flatpickr-day:hover,
-        [data-theme="dark"] .flatpickr-day:focus {
-            background: #1e293b;
-            border-color: #334155;
-        }
-        [data-theme="dark"] .flatpickr-day.selected {
-            background: #2563eb;
-            border-color: #2563eb;
-            color: #ffffff;
-        }
-        [data-theme="dark"] .flatpickr-day.today {
-            border-color: #60a5fa;
-        }
-        [data-theme="dark"] .flatpickr-day.prevMonthDay,
-        [data-theme="dark"] .flatpickr-day.nextMonthDay {
-            color: #475569;
         }
 
         /* =====================================================================
@@ -1289,7 +1327,7 @@
             .kpi-icon-badge {
                 width: 32px;
                 height: 32px;
-                font-size: 0.9rem;
+                font-size: 0.95rem;
             }
 
             .kpi-value {
@@ -1317,7 +1355,6 @@
                 flex: 1 1 auto;
             }
 
-            /* Mobile Card-Table Layout */
             .table-responsive {
                 border-top: none;
                 padding: 0 10px 10px;
@@ -1439,26 +1476,30 @@
 
             <div class="header-actions">
                 <button id="toggleAiEntryBtn" class="btn" type="button" title="Toggle AI Data Entry / OCR (Ctrl+O)">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 2.5Q12 10.5 20 12Q12 13.5 12 21.5Q12 13.5 4 12Q12 10.5 12 2.5Z"/><path d="M19 3.5V6.5M17.5 5H20.5"/></svg>
                     <span class="btn-label">AI Entry</span>
                 </button>
                 <button id="editModeToggleBtn" class="btn" type="button" title="Toggle Edit Mode (Ctrl+E)">
-                    <i id="editModeIcon" class="fa-solid fa-lock"></i>
+                    <span id="editModeIconSlot" class="icon-slot">
+                        <svg class="icon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                    </span>
                     <span id="editModeLabel" class="btn-label">Edit: OFF</span>
                 </button>
                 <button id="toggleLogBtn" class="btn" type="button" title="Toggle Activity Log (Ctrl+L)">
-                    <i class="fa-solid fa-terminal"></i>
+                    <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7.5 9.5L10.5 12L7.5 14.5"/><line x1="12.5" y1="14.5" x2="16.5" y2="14.5"/></svg>
                     <span class="btn-label">Log</span>
                 </button>
                 <button id="toggleSettings" class="btn" type="button" title="Toggle Settings (Ctrl+,)">
-                    <i class="fa-solid fa-gear"></i>
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
                     <span class="btn-label">Settings</span>
                 </button>
                 <button id="themeToggleBtn" class="btn btn-icon" type="button" title="Switch Theme">
-                    <i id="themeIcon" class="fa-solid fa-moon"></i>
+                    <span id="themeIconSlot" class="icon-slot">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+                    </span>
                 </button>
                 <button id="shortcutsBtn" class="btn btn-icon" type="button" title="Keyboard Shortcuts (F1)">
-                    <i class="fa-regular fa-circle-question"></i>
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 0 1 5 0.5c0 1.8-2.5 2.2-2.5 4"/><circle cx="12" cy="17.2" r="0.7" fill="currentColor" stroke="none"/></svg>
                 </button>
             </div>
         </header>
@@ -1468,7 +1509,10 @@
              ================================================================= -->
         <section id="settingsContainer" class="card-panel hidden">
             <div class="card-panel-header">
-                <h2 class="card-title"><i class="fa-solid fa-key"></i>Configuration &amp; Credentials</h2>
+                <h2 class="card-title">
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.8 12.2L20 3M17 6l2.5 2.5M14.5 8.5l2 2"/></svg>
+                    Configuration &amp; Credentials
+                </h2>
             </div>
             <div class="settings-grid">
                 <div>
@@ -1489,9 +1533,15 @@
                 <textarea id="serviceAccountJson" class="form-textarea" rows="4" placeholder='{"type": "service_account", ...}'></textarea>
             </div>
             <div class="settings-actions">
-                <button id="clearSettings" class="btn btn-danger" type="button"><i class="fa-solid fa-trash"></i>Clear Cache</button>
+                <button id="clearSettings" class="btn btn-danger" type="button">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg>
+                    Clear Cache
+                </button>
                 <button id="closeSettingsBtn" class="btn" type="button">Close</button>
-                <button id="saveSettings" class="btn btn-primary" type="button"><i class="fa-solid fa-floppy-disk"></i>Save &amp; Update Credentials</button>
+                <button id="saveSettings" class="btn btn-primary" type="button">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                    Save &amp; Update Credentials
+                </button>
             </div>
         </section>
 
@@ -1500,13 +1550,16 @@
              ================================================================= -->
         <section id="aiEntryCard" class="card-panel hidden">
             <div class="card-panel-header">
-                <h2 class="card-title"><i class="fa-solid fa-wand-magic-sparkles"></i>AI Manifest OCR Extraction</h2>
+                <h2 class="card-title">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 2.5Q12 10.5 20 12Q12 13.5 12 21.5Q12 13.5 4 12Q12 10.5 12 2.5Z"/><path d="M19 3.5V6.5M17.5 5H20.5"/></svg>
+                    AI Manifest OCR Extraction
+                </h2>
             </div>
             <div class="ai-entry-grid">
                 <div>
                     <label class="field-label">Manifest Image</label>
                     <div id="dropZone" class="drop-zone">
-                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                         <span id="fileNameDisplay" class="app-subtitle">Tap, drop, or paste manifest image</span>
                         <input type="file" id="imageInput" class="hidden" accept="image/*">
                         <img id="imagePreview" class="drop-zone-preview hidden" alt="Manifest preview">
@@ -1518,7 +1571,8 @@
                 </div>
                 <div>
                     <button id="processBtn" class="btn btn-success" style="width: 100%; min-height: 38px;" type="button">
-                        <i class="fa-solid fa-bolt"></i>Extract &amp; Sync
+                        <svg class="icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        Extract &amp; Sync
                     </button>
                 </div>
             </div>
@@ -1526,7 +1580,10 @@
                 <div id="urlInputContainer" class="hidden" style="flex: 1 1 auto;">
                     <input type="text" id="imagePathInput" class="form-input" placeholder="Image Web URL (https://...)">
                 </div>
-                <a href="#" id="toggleUrlInput" class="ai-url-link"><i class="fa-solid fa-link"></i> Use Web URL</a>
+                <a href="#" id="toggleUrlInput" class="ai-url-link">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    Use Web URL
+                </a>
             </div>
         </section>
 
@@ -1535,7 +1592,10 @@
              ================================================================= -->
         <section id="logCard" class="card-panel hidden">
             <div class="card-panel-header">
-                <h2 class="card-title"><i class="fa-solid fa-terminal"></i>Activity Console</h2>
+                <h2 class="card-title">
+                    <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7.5 9.5L10.5 12L7.5 14.5"/><line x1="12.5" y1="14.5" x2="16.5" y2="14.5"/></svg>
+                    Activity Console
+                </h2>
                 <button id="clearLogBtn" class="btn btn-subtle" type="button">Clear</button>
             </div>
             <div id="log" class="log-console"></div>
@@ -1546,7 +1606,9 @@
              ================================================================= -->
         <section id="kpiStrip" class="kpi-strip">
             <div id="kpiTotalCard" class="kpi-card kpi-slate" role="button" tabindex="0">
-                <div class="kpi-icon-badge"><i class="fa-solid fa-cube"></i></div>
+                <div class="kpi-icon-badge">
+                    <svg class="icon" viewBox="0 0 24 24"><polygon points="12 3 20.2 7.5 20.2 16.5 12 21 3.8 16.5 3.8 7.5"/><line x1="3.8" y1="7.5" x2="12" y2="12"/><line x1="20.2" y1="7.5" x2="12" y2="12"/><line x1="12" y1="12" x2="12" y2="21"/></svg>
+                </div>
                 <div class="kpi-content">
                     <div class="kpi-top-row">
                         <span class="kpi-title">Total Shipments</span>
@@ -1559,11 +1621,13 @@
             </div>
 
             <div id="kpiRedCard" class="kpi-card kpi-danger kpi-muted" role="button" tabindex="0">
-                <div class="kpi-icon-badge"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="kpi-icon-badge">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 3.5L21 19.5H3Z"/><line x1="12" y1="9.5" x2="12" y2="13.8"/><circle cx="12" cy="16.6" r="1" fill="currentColor" stroke="none"/></svg>
+                </div>
                 <div class="kpi-content">
                     <div class="kpi-top-row">
                         <span class="kpi-title">Red Alerts</span>
-                        <i id="kpiRedChevron" class="fa-solid fa-chevron-down kpi-chevron hidden"></i>
+                        <span id="kpiRedChevron" class="kpi-chevron hidden"></span>
                     </div>
                     <div class="kpi-val-row">
                         <span id="kpiRedCount" class="kpi-value">0</span>
@@ -1573,11 +1637,13 @@
             </div>
 
             <div id="kpiUndecidedCard" class="kpi-card kpi-warning kpi-muted" role="button" tabindex="0">
-                <div class="kpi-icon-badge"><i class="fa-regular fa-clock"></i></div>
+                <div class="kpi-icon-badge">
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><polyline points="12 7.2 12 12 15.6 14.2"/></svg>
+                </div>
                 <div class="kpi-content">
                     <div class="kpi-top-row">
                         <span class="kpi-title">Undecided Date</span>
-                        <i id="kpiUndecidedChevron" class="fa-solid fa-chevron-down kpi-chevron hidden"></i>
+                        <span id="kpiUndecidedChevron" class="kpi-chevron hidden"></span>
                     </div>
                     <div class="kpi-val-row">
                         <span id="kpiUndecidedCount" class="kpi-value">0</span>
@@ -1587,11 +1653,13 @@
             </div>
 
             <div id="kpiTodayCard" class="kpi-card kpi-success kpi-muted" role="button" tabindex="0">
-                <div class="kpi-icon-badge"><i class="fa-regular fa-circle-check"></i></div>
+                <div class="kpi-icon-badge">
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><polyline points="8.2 12.2 10.8 14.8 16 9.2"/></svg>
+                </div>
                 <div class="kpi-content">
                     <div class="kpi-top-row">
                         <span class="kpi-title">Crossing Today</span>
-                        <i id="kpiTodayChevron" class="fa-solid fa-chevron-down kpi-chevron hidden"></i>
+                        <span id="kpiTodayChevron" class="kpi-chevron hidden"></span>
                     </div>
                     <div class="kpi-val-row">
                         <span id="kpiTodayCount" class="kpi-value">0</span>
@@ -1634,15 +1702,19 @@
         <section id="tableCard" class="table-card">
             <div class="table-toolbar">
                 <div class="search-box">
-                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <span class="search-icon">
+                        <svg class="icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="20.5" y2="20.5"/></svg>
+                    </span>
                     <input type="text" id="searchInput" class="form-input search-input" placeholder="Search client, invoice no, ref no, container... (Ctrl+F)">
                     <button id="clearSearchInput" class="clear-search-btn hidden" type="button" title="Clear search">
-                        <i class="fa-solid fa-circle-xmark"></i>
+                        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
                     </button>
                 </div>
                 <span id="rowCountPill" class="row-count-pill">0 rows</span>
                 <button id="fetchBtn" class="btn btn-primary sync-btn" type="button" title="Sync active sheet (F5 / Ctrl+R) | Sync both (Ctrl+Shift+R)">
-                    <i id="fetchBtnIcon" class="fa-solid fa-rotate"></i>
+                    <span id="fetchBtnIconSlot" class="icon-slot">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                    </span>
                     <span id="fetchBtnText">Sync 2026</span>
                 </button>
             </div>
@@ -1659,12 +1731,14 @@
     </div>
 
     <!-- =====================================================================
-         Cross / Revise Date Picker Modal
+         Cross / Revise Date Picker Modal (Native Date Input — Zero CDN)
          ===================================================================== -->
     <div id="crossDateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="crossModalTitle">
         <div class="modal-card">
             <div class="modal-title-row">
-                <div class="modal-icon-badge"><i class="fa-regular fa-calendar"></i></div>
+                <div class="modal-icon-badge">
+                    <svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><line x1="3.5" y1="10" x2="20.5" y2="10"/><line x1="8" y1="3" x2="8" y2="6.5"/><line x1="16" y1="3" x2="16" y2="6.5"/></svg>
+                </div>
                 <div>
                     <h3 id="crossModalTitle" class="modal-title">Commit Border Crossing Date</h3>
                     <div id="crossModalSubtitle" class="modal-subtitle">Invoice</div>
@@ -1672,8 +1746,12 @@
             </div>
 
             <div>
-                <label class="field-label" for="crossDateInput">Crossing Date (DD-MMM-YYYY)</label>
-                <input type="text" id="crossDateInput" class="form-input" placeholder="Select date...">
+                <label class="field-label" for="crossDateInput">Crossing Date</label>
+                <input type="date" id="crossDateInput" class="form-input">
+                <div class="date-preview-row">
+                    <span>Sheet format:</span>
+                    <span id="crossDatePreview" class="date-preview-badge">—</span>
+                </div>
             </div>
 
             <div class="quick-date-row">
@@ -1695,7 +1773,9 @@
     <div id="shortcutsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shortcutsModalTitle">
         <div class="modal-card">
             <div class="modal-title-row">
-                <div class="modal-icon-badge"><i class="fa-regular fa-circle-question"></i></div>
+                <div class="modal-icon-badge">
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 0 1 5 0.5c0 1.8-2.5 2.2-2.5 4"/><circle cx="12" cy="17.2" r="0.7" fill="currentColor" stroke="none"/></svg>
+                </div>
                 <div>
                     <h3 id="shortcutsModalTitle" class="modal-title">Keyboard Shortcuts</h3>
                     <div class="modal-subtitle">Desktop &amp; external keyboard quick actions</div>
@@ -1723,7 +1803,10 @@
          Bottom Status Bar
          ===================================================================== -->
     <footer id="statusBar" class="status-bar">
-        <span id="statusMessageLabel" class="status-message">Ready</span>
+        <div class="status-left">
+            <span id="offlineBadge" class="offline-badge hidden">Offline</span>
+            <span id="statusMessageLabel" class="status-message">Ready</span>
+        </div>
         <span id="shortcutHintLabel" class="shortcut-hint">F5 Sync &nbsp;&middot;&nbsp; Ctrl+F Search &nbsp;&middot;&nbsp; Ctrl+1/2 Switch Sheet &nbsp;&middot;&nbsp; Ctrl+E Edit Mode &nbsp;&middot;&nbsp; F1 Help</span>
     </footer>
 
