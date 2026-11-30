@@ -67,6 +67,8 @@ android/app/build/
 android/capacitor-cordova-android-plugins/
 android/local.properties
 .gradle/
+*.jks
+*.keystore
 
 # iOS build outputs
 ios/App/build/
