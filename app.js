@@ -1,91 +1,136 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // =========================================================================
     // DOM Elements
+    // =========================================================================
     const geminiKeyInput = document.getElementById('geminiKey');
     const geminiModelInput = document.getElementById('geminiModel');
     const spreadsheetIdInput = document.getElementById('spreadsheetId');
     const serviceAccountInput = document.getElementById('serviceAccountJson');
+
     const settingsContainer = document.getElementById('settingsContainer');
     const toggleSettingsBtn = document.getElementById('toggleSettings');
+    const closeSettingsBtn = document.getElementById('closeSettingsBtn');
     const saveSettingsBtn = document.getElementById('saveSettings');
     const clearSettingsBtn = document.getElementById('clearSettings');
-    
+
+    const aiEntryCard = document.getElementById('aiEntryCard');
+    const toggleAiEntryBtn = document.getElementById('toggleAiEntryBtn');
     const imageInput = document.getElementById('imageInput');
     const dropZone = document.getElementById('dropZone');
     const imagePreview = document.getElementById('imagePreview');
     const fileNameDisplay = document.getElementById('fileNameDisplay');
     const imagePathInput = document.getElementById('imagePathInput');
-    
+    const toggleUrlInput = document.getElementById('toggleUrlInput');
+    const urlInputContainer = document.getElementById('urlInputContainer');
     const invoiceIdsInput = document.getElementById('invoiceIds');
     const processBtn = document.getElementById('processBtn');
-    const fetchBtn = document.getElementById('fetchBtn');
+
+    const logCard = document.getElementById('logCard');
+    const toggleLogBtn = document.getElementById('toggleLogBtn');
+    const clearLogBtn = document.getElementById('clearLogBtn');
+    const logContainer = document.getElementById('log');
+
+    const editModeToggleBtn = document.getElementById('editModeToggleBtn');
+    const editModeIcon = document.getElementById('editModeIcon');
+    const editModeLabel = document.getElementById('editModeLabel');
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const shortcutsBtn = document.getElementById('shortcutsBtn');
+
+    // KPI Cards
+    const kpiTotalCard = document.getElementById('kpiTotalCard');
+    const kpiTotalCount = document.getElementById('kpiTotalCount');
+    const kpiRedCard = document.getElementById('kpiRedCard');
+    const kpiRedCount = document.getElementById('kpiRedCount');
+    const kpiRedChevron = document.getElementById('kpiRedChevron');
+    const kpiUndecidedCard = document.getElementById('kpiUndecidedCard');
+    const kpiUndecidedCount = document.getElementById('kpiUndecidedCount');
+    const kpiUndecidedChevron = document.getElementById('kpiUndecidedChevron');
+    const kpiTodayCard = document.getElementById('kpiTodayCard');
+    const kpiTodayCount = document.getElementById('kpiTodayCount');
+    const kpiTodayChevron = document.getElementById('kpiTodayChevron');
+
+    // Alert Drawers
+    const alertDrawerRed = document.getElementById('alertDrawerRed');
+    const redDrawerLabel = document.getElementById('redDrawerLabel');
+    const closeRedDrawerBtn = document.getElementById('closeRedDrawerBtn');
+    const redInvoiceBadges = document.getElementById('redInvoiceBadges');
+
+    const alertDrawerAmber = document.getElementById('alertDrawerAmber');
+    const undecidedDrawerLabel = document.getElementById('undecidedDrawerLabel');
+    const closeAmberDrawerBtn = document.getElementById('closeAmberDrawerBtn');
+    const undecidedInvoiceBadges = document.getElementById('undecidedInvoiceBadges');
+
+    const alertDrawerGreen = document.getElementById('alertDrawerGreen');
+    const todayDrawerLabel = document.getElementById('todayDrawerLabel');
+    const closeGreenDrawerBtn = document.getElementById('closeGreenDrawerBtn');
+    const greenInvoiceBadges = document.getElementById('greenInvoiceBadges');
+
+    // Table & Toolbar
     const searchInput = document.getElementById('searchInput');
     const clearSearchInputBtn = document.getElementById('clearSearchInput');
-    const editModeToggleBtn = document.getElementById('editModeToggleBtn');
-    const tabTitleText = document.getElementById('tabTitleText');
-    const tableTitleIcon = document.getElementById('tableTitleIcon');
-    const logContainer = document.getElementById('log');
-    
+    const rowCountPill = document.getElementById('rowCountPill');
+    const fetchBtn = document.getElementById('fetchBtn');
+    const fetchBtnIcon = document.getElementById('fetchBtnIcon');
+    const fetchBtnText = document.getElementById('fetchBtnText');
+    const tableCard = document.getElementById('tableCard');
     const tableHeader = document.getElementById('tableHeader');
     const tableBody = document.getElementById('tableBody');
 
-    // Red Invoice Alert DOM Elements
-    const redInvoiceAlertSection = document.getElementById('redInvoiceAlertSection');
-    const redInvoiceCount = document.getElementById('redInvoiceCount');
-    const toggleRedInvoiceListBtn = document.getElementById('toggleRedInvoiceList');
-    const redInvoiceListContainer = document.getElementById('redInvoiceListContainer');
-    const redInvoiceBadges = document.getElementById('redInvoiceBadges');
+    // Cross Date Picker Modal
+    const crossDateModal = document.getElementById('crossDateModal');
+    const crossModalTitle = document.getElementById('crossModalTitle');
+    const crossModalSubtitle = document.getElementById('crossModalSubtitle');
+    const crossDateInput = document.getElementById('crossDateInput');
+    const quickYesterdayBtn = document.getElementById('quickYesterday');
+    const quickTodayBtn = document.getElementById('quickToday');
+    const quickTomorrowBtn = document.getElementById('quickTomorrow');
+    const crossCancelBtn = document.getElementById('crossCancelBtn');
+    const crossConfirmBtn = document.getElementById('crossConfirmBtn');
 
-    // Green Invoice Alert DOM Elements
-    const greenInvoiceAlertSection = document.getElementById('greenInvoiceAlertSection');
-    const greenInvoiceCount = document.getElementById('greenInvoiceCount');
-    const toggleGreenInvoiceListBtn = document.getElementById('toggleGreenInvoiceList');
-    const greenInvoiceListContainer = document.getElementById('greenInvoiceListContainer');
-    const greenInvoiceBadges = document.getElementById('greenInvoiceBadges');
+    // Shortcuts Modal
+    const shortcutsModal = document.getElementById('shortcutsModal');
+    const closeShortcutsBtn = document.getElementById('closeShortcutsBtn');
 
+    // Bottom Status Bar
+    const statusMessageLabel = document.getElementById('statusMessageLabel');
+
+    // =========================================================================
     // Multi-Sheet Tabs Configuration
+    // =========================================================================
     const TABS_CONFIG = [
         {
             id: '2026',
             sheetName: '2026',
             tabTitle: '2026',
-            previewTitle: '2026 Live Preview',
-            icon: 'fa-solid fa-ship',
             cacheKey: 'cached_sheet_data_2026',
-            fetchRange: '2026!A1:Z500',
+            fetchRange: '2026!A:M',
+            lastColLetter: 'M',
             crossColLetter: 'G',
-            crossColIndex: 6, // 0-indexed Column G
-            refNoColIndex: 3, // 0-indexed Column D
+            crossColIndex: 6,
+            refNoColIndex: 3,
             actionColTitle: 'CROSS BORDER',
-            targetCols: ["CLIENT", "IFL-CLIENT", "INV NO", "REF NO", "INV DAT", "CONTAINER", "BILL", "PALLET: GROSS / AMOUNT"],
+            targetCols: ['CLIENT', 'IFL-CLIENT', 'INV NO', 'REF NO', 'INV DAT', 'CONTAINER', 'BILL', 'PALLET: GROSS / AMOUNT'],
             allowContainerDelete: true
         },
         {
             id: 'local_supply',
-            sheetName: 'LOCAL  SUPPLY', // Exact sheet name with 2 spaces
+            sheetName: 'LOCAL  SUPPLY',
             tabTitle: 'LOCAL EXPORT',
-            previewTitle: 'LOCAL EXPORT Live Preview',
-            icon: 'fa-solid fa-truck',
             cacheKey: 'cached_sheet_data_local_supply',
-            fetchRange: "'LOCAL  SUPPLY'!A1:Z500",
+            fetchRange: "'LOCAL  SUPPLY'!A:J",
+            lastColLetter: 'J',
             crossColLetter: 'J',
-            crossColIndex: 9, // 0-indexed Column J
-            refNoColIndex: 6, // 0-indexed Column G
-            actionColTitle: 'CROSS',
-            targetCols: ["N.O", "CLIENT", "INV NO", "REF NO", "INV DAT"],
+            crossColIndex: 9,
+            refNoColIndex: 6,
+            actionColTitle: 'CROSS BORDER',
+            targetCols: ['N.O', 'CLIENT', 'INV NO', 'REF NO', 'INV DAT'],
             allowContainerDelete: false
         }
     ];
 
-    let currentTabIndex = parseInt(localStorage.getItem('active_tab_index') || '0', 10);
-    if (isNaN(currentTabIndex) || currentTabIndex < 0 || currentTabIndex >= TABS_CONFIG.length) {
-        currentTabIndex = 0;
-    }
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-    let isEditMode = false;
-    let currentSheetData = null; // Store fetched data for active tab
-    let selectedFile = null;     // Store selected/dropped/pasted image
-
-    // Constants
     const PROMPT = `
     Analyze shipping spreadsheet image.
     Extract all data rows. Map to exactly these 10 columns in order:
@@ -105,147 +150,437 @@ document.addEventListener('DOMContentLoaded', () => {
     Use comma separator. Omit or replace internal commas with space.
     `;
 
-    // Date formatting helper: DD-MMM-YYYY (e.g. 02-Jan-2026)
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    let currentTabIndex = parseInt(localStorage.getItem('active_tab_index') || '0', 10);
+    if (isNaN(currentTabIndex) || currentTabIndex < 0 || currentTabIndex >= TABS_CONFIG.length) {
+        currentTabIndex = 0;
+    }
+
+    let isEditMode = false;
+    let isDarkMode = localStorage.getItem('ui_dark_mode') === 'true';
+    let selectedFile = null;
+
+    // Per-tab compact data: rows = [ [ [valStr, hexColor], ... ], ... ]
+    const tabData = [[], []];
+    const activeDrawer = [0, 0]; // 0=none, 1=red, 2=undecided, 3=today
+    const sortState = [
+        { col: -1, dir: 'none' },
+        { col: -1, dir: 'none' }
+    ];
+    const tabSyncing = [false, false];
+
+    // OAuth token cache
+    let cachedAccessToken = null;
+    let tokenExpiresAt = 0;
+
+    // Cross date modal state + reusable Flatpickr instance
+    let pendingCrossContext = null;
+    let modalPicker = null;
+    if (typeof flatpickr === 'function' && crossDateInput) {
+        modalPicker = flatpickr(crossDateInput, {
+            dateFormat: 'd-M-Y',
+            defaultDate: new Date(),
+            allowInput: true,
+            disableMobile: true
+        });
+    }
+
+    // =========================================================================
+    // Date, Color & Compact Cache Helpers
+    // =========================================================================
     function formatDateDDMMMYYYY(date) {
         if (!date || isNaN(date.getTime())) return '';
         const day = String(date.getDate()).padStart(2, '0');
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        const month = months[date.getMonth()];
+        const month = MONTHS[date.getMonth()];
         const year = date.getFullYear();
         return `${day}-${month}-${year}`;
     }
 
     function serialToFormattedDate(serial) {
-        if (typeof serial === 'number' && serial > 30000 && serial < 60000) {
-            const date = new Date(Math.round((serial - 25569) * 86400 * 1000));
+        const num = typeof serial === 'number' ? serial : parseFloat(String(serial).trim());
+        if (!isNaN(num) && /^\d+(\.\d+)?$/.test(String(serial).trim()) && num > 30000 && num < 60000) {
+            const date = new Date(Math.round((num - 25569) * 86400 * 1000));
             const day = String(date.getUTCDate()).padStart(2, '0');
-            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-            const month = months[date.getUTCMonth()];
+            const month = MONTHS[date.getUTCMonth()];
             const year = date.getUTCFullYear();
             return `${day}-${month}-${year}`;
         }
-        return String(serial);
+        return String(serial ?? '');
+    }
+
+    function formatDateIfSerial(val) {
+        const s = String(val ?? '').trim();
+        if (!s) return '';
+        if (/^\d+(\.\d+)?$/.test(s)) {
+            const num = parseFloat(s);
+            if (num > 30000 && num < 60000) {
+                return serialToFormattedDate(num);
+            }
+        }
+        return s;
+    }
+
+    function parseFlexibleDate(str) {
+        const s = String(str ?? '').trim();
+        if (!s) return null;
+
+        // DD-MMM-YYYY
+        const m1 = s.match(/^(\d{1,2})[-/\s]([A-Za-z]{3})[-/\s](\d{4})$/);
+        if (m1) {
+            const monthIdx = MONTHS.findIndex(m => m.toLowerCase() === m1[2].toLowerCase());
+            if (monthIdx !== -1) {
+                return new Date(parseInt(m1[3], 10), monthIdx, parseInt(m1[1], 10));
+            }
+        }
+
+        // DD/MM/YYYY or DD-MM-YYYY
+        const m2 = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+        if (m2) {
+            return new Date(parseInt(m2[3], 10), parseInt(m2[2], 10) - 1, parseInt(m2[1], 10));
+        }
+
+        const parsed = new Date(s);
+        return isNaN(parsed.getTime()) ? null : parsed;
     }
 
     function getTodayFormattedDates() {
         const now = new Date();
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        
-        // Local date string
         const lDay = String(now.getDate()).padStart(2, '0');
-        const lMonth = months[now.getMonth()];
+        const lMonth = MONTHS[now.getMonth()];
         const lYear = now.getFullYear();
         const localStr = `${lDay}-${lMonth}-${lYear}`.toLowerCase();
-        
-        // UTC date string
+
         const uDay = String(now.getUTCDate()).padStart(2, '0');
-        const uMonth = months[now.getUTCMonth()];
+        const uMonth = MONTHS[now.getUTCMonth()];
         const uYear = now.getUTCFullYear();
         const utcStr = `${uDay}-${uMonth}-${uYear}`.toLowerCase();
-        
+
         return [localStr, utcStr];
     }
 
     function isSameDateAsToday(cellVal) {
-        if (cellVal === null || cellVal === undefined || cellVal === '') return false;
-        
-        let strVal = '';
-        if (typeof cellVal === 'number' && cellVal > 30000 && cellVal < 60000) {
-            strVal = serialToFormattedDate(cellVal);
-        } else {
-            strVal = String(cellVal).trim();
-        }
-        
+        const strVal = formatDateIfSerial(cellVal);
         if (!strVal) return false;
-        
+
         const [localToday, utcToday] = getTodayFormattedDates();
         const lower = strVal.toLowerCase();
         if (lower === localToday || lower === utcToday) {
             return true;
         }
-        
-        // Attempt Date parsing for alternative formats (e.g. YYYY-MM-DD or MM/DD/YYYY)
-        const parsed = new Date(strVal);
-        if (!isNaN(parsed.getTime())) {
-            const parsedFormatted = formatDateDDMMMYYYY(parsed).toLowerCase();
-            if (parsedFormatted === localToday || parsedFormatted === utcToday) {
+
+        const parsed = parseFlexibleDate(strVal);
+        if (parsed) {
+            const formatted = formatDateDDMMMYYYY(parsed).toLowerCase();
+            if (formatted === localToday || formatted === utcToday) {
                 return true;
             }
         }
-        
         return false;
     }
 
-    function isRedColor(bg) {
-        if (!bg) return false;
-        const r = Math.round((bg.red || 0) * 255);
-        const g = Math.round((bg.green || 0) * 255);
-        const b = Math.round((bg.blue || 0) * 255);
-        // Red color check: red is dominant and above threshold
-        return (r > g + 15 && r > b + 15);
+    function rgbObjToHex(bg) {
+        if (!bg || (bg.red === undefined && bg.green === undefined && bg.blue === undefined)) {
+            return '';
+        }
+        const r = Math.min(255, Math.max(0, Math.round((bg.red || 0) * 255)));
+        const g = Math.min(255, Math.max(0, Math.round((bg.green || 0) * 255)));
+        const b = Math.min(255, Math.max(0, Math.round((bg.blue || 0) * 255)));
+        if (r === 255 && g === 255 && b === 255) {
+            return '';
+        }
+        return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
     }
 
-    function isGreenColor(bg) {
-        if (!bg) return false;
-        const r = Math.round((bg.red || 0) * 255);
-        const g = Math.round((bg.green || 0) * 255);
-        const b = Math.round((bg.blue || 0) * 255);
-        // Green color check: green is dominant and above threshold
-        return (g > r + 8 && g > b + 8);
+    function parseHexColor(hex) {
+        if (!hex || typeof hex !== 'string' || hex[0] !== '#' || (hex.length !== 7 && hex.length !== 4)) {
+            return null;
+        }
+        if (hex.length === 4) {
+            return {
+                r: parseInt(hex[1] + hex[1], 16),
+                g: parseInt(hex[2] + hex[2], 16),
+                b: parseInt(hex[3] + hex[3], 16)
+            };
+        }
+        return {
+            r: parseInt(hex.slice(1, 3), 16),
+            g: parseInt(hex.slice(3, 5), 16),
+            b: parseInt(hex.slice(5, 7), 16)
+        };
     }
 
-    // Switch Tab and load data
-    function switchTab(newIndex) {
-        currentTabIndex = newIndex;
-        localStorage.setItem('active_tab_index', String(currentTabIndex));
+    function isRedColor(hex) {
+        const rgb = parseHexColor(hex);
+        return Boolean(rgb && rgb.r > rgb.g + 15 && rgb.r > rgb.b + 15);
+    }
 
-        // Update nav-pills active class
-        const tabBtns = document.querySelectorAll('#sheetTabs .nav-link');
-        tabBtns.forEach((btn, idx) => {
-            if (idx === currentTabIndex) {
-                btn.classList.add('active');
-            } else {
-                btn.classList.remove('active');
+    function isGreenColor(hex) {
+        const rgb = parseHexColor(hex);
+        return Boolean(rgb && rgb.g > rgb.r + 8 && rgb.g > rgb.b + 8);
+    }
+
+    function isYellowColor(hex) {
+        const rgb = parseHexColor(hex);
+        return Boolean(rgb && rgb.r > 180 && rgb.g > 160 && rgb.b < 140);
+    }
+
+    function extractEffectiveVal(eff) {
+        if (!eff) return '';
+        if (eff.stringValue !== undefined) return String(eff.stringValue);
+        if (eff.numberValue !== undefined) return String(eff.numberValue);
+        if (eff.boolValue !== undefined) return String(eff.boolValue);
+        return '';
+    }
+
+    function rowDataToCompactRows(rowData) {
+        if (!Array.isArray(rowData)) return [];
+        const result = [];
+        let lastNonEmptyRow = -1;
+
+        for (let i = 0; i < rowData.length; i++) {
+            const values = rowData[i]?.values || [];
+            const row = [];
+            let hasContent = false;
+            for (let c = 0; c < values.length; c++) {
+                const cell = values[c];
+                const valStr = extractEffectiveVal(cell?.effectiveValue);
+                const hex = rgbObjToHex(cell?.effectiveFormat?.backgroundColor);
+                if (valStr !== '' || hex !== '') {
+                    hasContent = true;
+                }
+                row.push([valStr, hex]);
+            }
+            result.push(row);
+            if (hasContent) {
+                lastNonEmptyRow = i;
+            }
+        }
+
+        return lastNonEmptyRow >= 0 ? result.slice(0, lastNonEmptyRow + 1) : [];
+    }
+
+    function normalizeCachedRows(raw) {
+        if (!Array.isArray(raw) || raw.length === 0) return [];
+        // Legacy Google Sheets rowData format: [ { values: [...] }, ... ]
+        if (raw[0] && !Array.isArray(raw[0]) && Array.isArray(raw[0].values)) {
+            return rowDataToCompactRows(raw);
+        }
+        // Compact format: [ [ [val, hex], ... ], ... ]
+        return raw.map(row => {
+            if (!Array.isArray(row)) return [];
+            return row.map(cell => {
+                if (Array.isArray(cell)) {
+                    return [String(cell[0] ?? ''), String(cell[1] ?? '')];
+                }
+                return [String(cell ?? ''), ''];
+            });
+        });
+    }
+
+    function saveTabCache(tabIdx) {
+        const tab = TABS_CONFIG[tabIdx];
+        try {
+            localStorage.setItem(tab.cacheKey, JSON.stringify(tabData[tabIdx]));
+        } catch (e) {
+            log(`WARNING: Could not persist cache for [${tab.tabTitle}]: ${e.message}`);
+        }
+    }
+
+    function getCellVal(row, colIdx) {
+        if (!row || colIdx < 0 || colIdx >= row.length) return '';
+        return String(row[colIdx]?.[0] ?? '');
+    }
+
+    function getCellColor(row, colIdx) {
+        if (!row || colIdx < 0 || colIdx >= row.length) return '';
+        return String(row[colIdx]?.[1] ?? '');
+    }
+
+    // =========================================================================
+    // Logging & Theme
+    // =========================================================================
+    function log(message) {
+        const text = String(message ?? '');
+        if (logContainer) {
+            const div = document.createElement('div');
+            div.textContent = `> ${new Date().toLocaleTimeString()}: ${text}`;
+            logContainer.appendChild(div);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+        if (statusMessageLabel) {
+            statusMessageLabel.textContent = text;
+        }
+    }
+
+    function applyTheme() {
+        document.documentElement.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
+        if (themeIcon) {
+            themeIcon.className = isDarkMode ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        }
+        if (themeToggleBtn) {
+            themeToggleBtn.title = isDarkMode ? 'Switch to Light Theme' : 'Switch to Dark Theme';
+        }
+    }
+
+    function toggleTheme() {
+        isDarkMode = !isDarkMode;
+        localStorage.setItem('ui_dark_mode', String(isDarkMode));
+        applyTheme();
+    }
+
+    // =========================================================================
+    // Collapsible Header Panels
+    // =========================================================================
+    function setPanelVisible(panel, btn, visible) {
+        if (!panel) return;
+        panel.classList.toggle('hidden', !visible);
+        if (btn) {
+            btn.classList.toggle('btn-active', visible);
+        }
+    }
+
+    function togglePanel(panel, btn) {
+        if (!panel) return false;
+        const opening = panel.classList.contains('hidden');
+        setPanelVisible(panel, btn, opening);
+        return opening;
+    }
+
+    if (toggleSettingsBtn) {
+        toggleSettingsBtn.addEventListener('click', () => {
+            togglePanel(settingsContainer, toggleSettingsBtn);
+        });
+    }
+    if (closeSettingsBtn) {
+        closeSettingsBtn.addEventListener('click', () => {
+            setPanelVisible(settingsContainer, toggleSettingsBtn, false);
+        });
+    }
+
+    if (toggleAiEntryBtn) {
+        toggleAiEntryBtn.addEventListener('click', () => {
+            const opened = togglePanel(aiEntryCard, toggleAiEntryBtn);
+            if (opened && invoiceIdsInput) {
+                invoiceIdsInput.focus();
             }
         });
+    }
 
-        const activeConfig = TABS_CONFIG[currentTabIndex];
-        if (tabTitleText) {
-            tabTitleText.textContent = activeConfig.previewTitle;
-        }
-        if (tableTitleIcon) {
-            tableTitleIcon.className = `${activeConfig.icon} me-2 text-primary`;
-        }
+    if (toggleLogBtn) {
+        toggleLogBtn.addEventListener('click', () => {
+            togglePanel(logCard, toggleLogBtn);
+        });
+    }
+    if (clearLogBtn && logContainer) {
+        clearLogBtn.addEventListener('click', () => {
+            logContainer.innerHTML = '';
+        });
+    }
 
-        // Load cached data for the newly selected tab
-        const cachedData = localStorage.getItem(activeConfig.cacheKey);
-        if (cachedData) {
-            try {
-                currentSheetData = JSON.parse(cachedData);
-                renderTable(currentSheetData);
-                log(`Loaded cached data for [${activeConfig.tabTitle}].`);
-            } catch (e) {
-                console.error("Failed to parse cached data for tab", e);
-                currentSheetData = null;
-                renderTable(null);
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', toggleTheme);
+    }
+
+    if (shortcutsBtn && shortcutsModal) {
+        shortcutsBtn.addEventListener('click', () => {
+            shortcutsModal.classList.remove('hidden');
+        });
+    }
+    if (closeShortcutsBtn && shortcutsModal) {
+        closeShortcutsBtn.addEventListener('click', () => {
+            shortcutsModal.classList.add('hidden');
+        });
+    }
+    if (shortcutsModal) {
+        shortcutsModal.addEventListener('click', (e) => {
+            if (e.target === shortcutsModal) {
+                shortcutsModal.classList.add('hidden');
             }
-        } else {
-            currentSheetData = null;
-            renderTable(null);
-            log(`No local cache for [${activeConfig.tabTitle}]. Click "Refresh Data" to load.`);
+        });
+    }
+
+    // =========================================================================
+    // Edit Mode Toggle
+    // =========================================================================
+    function setEditMode(enabled) {
+        isEditMode = enabled;
+        if (editModeToggleBtn) {
+            editModeToggleBtn.classList.toggle('btn-warning', isEditMode);
+        }
+        if (editModeIcon) {
+            editModeIcon.className = isEditMode ? 'fa-solid fa-pen-to-square' : 'fa-solid fa-lock';
+        }
+        if (editModeLabel) {
+            editModeLabel.textContent = isEditMode ? 'Edit: ON' : 'Edit: OFF';
+        }
+        log(isEditMode ? 'Edit mode enabled. Revision & clear controls are now visible.' : 'Edit mode disabled.');
+        renderActiveTab();
+    }
+
+    if (editModeToggleBtn) {
+        editModeToggleBtn.addEventListener('click', () => setEditMode(!isEditMode));
+    }
+
+    // =========================================================================
+    // Tab Switching & Navigation Counts
+    // =========================================================================
+    function getValidRowCount(tabIdx) {
+        const rows = tabData[tabIdx];
+        if (!rows || rows.length === 0) return 0;
+        const { validRows } = analyzeTabRows(tabIdx, rows);
+        return validRows.length;
+    }
+
+    function updateTabNavCounts() {
+        TABS_CONFIG.forEach((cfg, idx) => {
+            const btn = document.getElementById(`tabBtn${idx}`);
+            if (!btn) return;
+            const count = getValidRowCount(idx);
+            btn.textContent = count > 0 ? `${cfg.tabTitle} (${count})` : cfg.tabTitle;
+            btn.classList.toggle('active', idx === currentTabIndex);
+        });
+    }
+
+    function updateSyncButtonUI() {
+        const tab = TABS_CONFIG[currentTabIndex];
+        const syncing = tabSyncing[currentTabIndex];
+        if (fetchBtn) {
+            fetchBtn.disabled = syncing;
+        }
+        if (fetchBtnIcon) {
+            fetchBtnIcon.className = syncing ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-rotate';
+        }
+        if (fetchBtnText) {
+            fetchBtnText.textContent = syncing ? 'Syncing...' : `Sync ${tab.tabTitle}`;
         }
     }
 
-    // Setup Tab Buttons
-    const tabBtns = document.querySelectorAll('#sheetTabs .nav-link');
-    tabBtns.forEach(btn => {
+    function switchTab(newIndex) {
+        if (newIndex < 0 || newIndex >= TABS_CONFIG.length) return;
+        currentTabIndex = newIndex;
+        localStorage.setItem('active_tab_index', String(currentTabIndex));
+        updateSyncButtonUI();
+        renderActiveTab();
+        const tab = TABS_CONFIG[currentTabIndex];
+        if (tabData[currentTabIndex].length > 0) {
+            log(`Switched to [${tab.tabTitle}] (${getValidRowCount(currentTabIndex)} rows).`);
+        } else {
+            log(`No local cache for [${tab.tabTitle}]. Tap "Sync ${tab.tabTitle}" to load.`);
+        }
+    }
+
+    document.querySelectorAll('#sheetTabs .seg-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            const tabIdx = parseInt(btn.getAttribute('data-tab-index'), 10);
-            switchTab(tabIdx);
+            const idx = parseInt(btn.getAttribute('data-tab-index'), 10);
+            switchTab(idx);
         });
     });
 
-    // Initialize Settings and Caches
+    // =========================================================================
+    // Settings Load / Save / Clear
+    // =========================================================================
     function loadSettings() {
         geminiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
         geminiModelInput.value = localStorage.getItem('gemini_model') || 'gemini-3.1-flash-lite-preview';
@@ -258,45 +593,82 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.setItem('cached_sheet_data_2026', legacyCached);
         }
 
-        // Load active tab
-        switchTab(currentTabIndex);
-    }
-
-    // Edit Mode Toggle
-    if (editModeToggleBtn) {
-        editModeToggleBtn.addEventListener('click', () => {
-            isEditMode = !isEditMode;
-            if (isEditMode) {
-                editModeToggleBtn.classList.remove('btn-outline-warning');
-                editModeToggleBtn.classList.add('btn-warning');
-                editModeToggleBtn.innerHTML = '<i class="fa-solid fa-check me-1"></i>Edit Mode: ON';
+        // Load & normalize compact caches for both tabs
+        TABS_CONFIG.forEach((tab, idx) => {
+            const rawStr = localStorage.getItem(tab.cacheKey);
+            if (rawStr) {
+                try {
+                    const parsed = JSON.parse(rawStr);
+                    const wasLegacy = Array.isArray(parsed) && parsed.length > 0 && !Array.isArray(parsed[0]) && Array.isArray(parsed[0].values);
+                    tabData[idx] = normalizeCachedRows(parsed);
+                    if (wasLegacy) {
+                        saveTabCache(idx);
+                    }
+                } catch (e) {
+                    console.error(`Failed to parse cache for ${tab.tabTitle}`, e);
+                    tabData[idx] = [];
+                }
             } else {
-                editModeToggleBtn.classList.remove('btn-warning');
-                editModeToggleBtn.classList.add('btn-outline-warning');
-                editModeToggleBtn.innerHTML = '<i class="fa-solid fa-pen-to-square me-1"></i>Edit Mode';
-            }
-            if (currentSheetData) {
-                renderTable(currentSheetData);
+                tabData[idx] = [];
             }
         });
+
+        applyTheme();
+        updateSyncButtonUI();
+        renderActiveTab();
+        const activeTab = TABS_CONFIG[currentTabIndex];
+        if (tabData[currentTabIndex].length > 0) {
+            log(`Loaded ${getValidRowCount(currentTabIndex)} cached rows for '${activeTab.tabTitle}'.`);
+        } else {
+            log('Ready');
+        }
     }
 
-    // Event Listeners: Image Drag/Drop/Paste
+    saveSettingsBtn.addEventListener('click', () => {
+        localStorage.setItem('gemini_api_key', geminiKeyInput.value.trim());
+        localStorage.setItem('gemini_model', geminiModelInput.value.trim());
+        localStorage.setItem('spreadsheet_id', spreadsheetIdInput.value.trim());
+        localStorage.setItem('service_account_json', serviceAccountInput.value.trim());
+        cachedAccessToken = null;
+        tokenExpiresAt = 0;
+        log('Configuration updated and saved to local cache.');
+        setPanelVisible(settingsContainer, toggleSettingsBtn, false);
+    });
+
+    clearSettingsBtn.addEventListener('click', () => {
+        if (!confirm('Clear all cached credentials and sheet data from this device?')) {
+            return;
+        }
+        localStorage.clear();
+        cachedAccessToken = null;
+        tokenExpiresAt = 0;
+        isDarkMode = false;
+        tabData[0] = [];
+        tabData[1] = [];
+        activeDrawer[0] = 0;
+        activeDrawer[1] = 0;
+        loadSettings();
+        log('Local storage cache cleared.');
+    });
+
+    // =========================================================================
+    // Image Drag / Drop / Paste / URL (AI Data Entry)
+    // =========================================================================
     dropZone.addEventListener('click', () => imageInput.click());
-    
+
     dropZone.addEventListener('dragover', (e) => {
         e.preventDefault();
-        dropZone.style.borderColor = '#4facfe';
+        dropZone.classList.add('drag-over');
     });
-    
+
     dropZone.addEventListener('dragleave', (e) => {
         e.preventDefault();
-        dropZone.style.borderColor = '';
+        dropZone.classList.remove('drag-over');
     });
-    
+
     dropZone.addEventListener('drop', (e) => {
         e.preventDefault();
-        dropZone.style.borderColor = '';
+        dropZone.classList.remove('drag-over');
         if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
             handleImageFile(e.dataTransfer.files[0]);
         }
@@ -310,7 +682,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.addEventListener('paste', (e) => {
         if (!e.clipboardData) return;
-
         const items = e.clipboardData.items;
         for (let i = 0; i < items.length; i++) {
             if (items[i].type.indexOf('image') !== -1) {
@@ -322,7 +693,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         }
-
         if (e.clipboardData.files && e.clipboardData.files.length > 0) {
             handleImageFile(e.clipboardData.files[0]);
             e.preventDefault();
@@ -332,38 +702,12 @@ document.addEventListener('DOMContentLoaded', () => {
     imagePathInput.addEventListener('input', () => {
         if (imagePathInput.value.trim()) {
             selectedFile = null;
-            imagePreview.classList.add('d-none');
-            fileNameDisplay.textContent = "Using Web URL";
-            fileNameDisplay.classList.remove('d-none');
+            imagePreview.classList.add('hidden');
+            fileNameDisplay.textContent = 'Using Web URL';
+            fileNameDisplay.classList.remove('hidden');
         }
     });
 
-    function handleImageFile(file) {
-        if (!file.type.startsWith('image/')) {
-            alert("Please provide an image file.");
-            return;
-        }
-        selectedFile = file;
-        imagePathInput.value = '';
-        
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            imagePreview.src = e.target.result;
-            imagePreview.classList.remove('d-none');
-            fileNameDisplay.textContent = file.name || "Pasted Image";
-            fileNameDisplay.classList.remove('d-none');
-        };
-        reader.readAsDataURL(file);
-    }
-
-    // Settings Event Listeners
-    toggleSettingsBtn.addEventListener('click', () => {
-        settingsContainer.classList.toggle('hidden');
-    });
-
-    // Toggle Web URL Input
-    const toggleUrlInput = document.getElementById('toggleUrlInput');
-    const urlInputContainer = document.getElementById('urlInputContainer');
     if (toggleUrlInput && urlInputContainer) {
         toggleUrlInput.addEventListener('click', (e) => {
             e.preventDefault();
@@ -371,171 +715,22 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Toggle Data Entry Collapse
-    const toggleDataEntry = document.getElementById('toggleDataEntry');
-    const dataEntryBody = document.getElementById('dataEntryBody');
-    if (toggleDataEntry && dataEntryBody) {
-        toggleDataEntry.addEventListener('click', () => {
-            dataEntryBody.classList.toggle('hidden');
-            if (dataEntryBody.classList.contains('hidden')) {
-                toggleDataEntry.innerHTML = '<i class="fa-solid fa-plus me-1"></i>Expand';
-            } else {
-                toggleDataEntry.innerHTML = '<i class="fa-solid fa-minus me-1"></i>Collapse';
-            }
-        });
-        
-        if (window.innerWidth < 768) {
-            dataEntryBody.classList.add('hidden');
-            toggleDataEntry.innerHTML = '<i class="fa-solid fa-plus me-1"></i>Expand';
-        }
-    }
-
-    // Toggle Red Invoice Alert List
-    if (toggleRedInvoiceListBtn && redInvoiceListContainer) {
-        toggleRedInvoiceListBtn.addEventListener('click', () => {
-            redInvoiceListContainer.classList.toggle('hidden');
-            if (redInvoiceListContainer.classList.contains('hidden')) {
-                toggleRedInvoiceListBtn.innerHTML = '<i class="fa-solid fa-list me-1"></i>Show';
-            } else {
-                toggleRedInvoiceListBtn.innerHTML = '<i class="fa-solid fa-chevron-up me-1"></i>Hide';
-            }
-        });
-    }
-
-    // Toggle Green Invoice Alert List
-    if (toggleGreenInvoiceListBtn && greenInvoiceListContainer) {
-        toggleGreenInvoiceListBtn.addEventListener('click', () => {
-            greenInvoiceListContainer.classList.toggle('hidden');
-            if (greenInvoiceListContainer.classList.contains('hidden')) {
-                toggleGreenInvoiceListBtn.innerHTML = '<i class="fa-solid fa-list me-1"></i>Show';
-            } else {
-                toggleGreenInvoiceListBtn.innerHTML = '<i class="fa-solid fa-chevron-up me-1"></i>Hide';
-            }
-        });
-    }
-
-    if (clearSearchInputBtn) {
-        clearSearchInputBtn.addEventListener('click', () => {
-            searchInput.value = '';
-            clearSearchInputBtn.classList.add('hidden');
-            if (currentSheetData) {
-                renderTable(currentSheetData);
-            }
-        });
-    }
-
-    searchInput.addEventListener('input', () => {
-        if (clearSearchInputBtn) {
-            if (searchInput.value.trim()) {
-                clearSearchInputBtn.classList.remove('hidden');
-            } else {
-                clearSearchInputBtn.classList.add('hidden');
-            }
-        }
-        if (currentSheetData) {
-            renderTable(currentSheetData);
-        }
-    });
-
-    saveSettingsBtn.addEventListener('click', () => {
-        localStorage.setItem('gemini_api_key', geminiKeyInput.value);
-        localStorage.setItem('gemini_model', geminiModelInput.value);
-        localStorage.setItem('spreadsheet_id', spreadsheetIdInput.value);
-        localStorage.setItem('service_account_json', serviceAccountInput.value);
-        log("Settings saved to browser cache.");
-    });
-
-    clearSettingsBtn.addEventListener('click', () => {
-        localStorage.clear();
-        loadSettings();
-        log("Browser cache cleared.");
-    });
-
-    processBtn.addEventListener('click', async () => {
-        const invoiceIds = invoiceIdsInput.value.trim().split(/[,\n]+/).map(id => id.trim()).filter(id => id.length > 0);
-        const geminiKey = geminiKeyInput.value;
-        const geminiModel = geminiModelInput.value.trim();
-        const spreadsheetId = spreadsheetIdInput.value;
-        const saJson = serviceAccountInput.value;
-        const urlInput = imagePathInput.value.trim();
-
-        if ((!selectedFile && !urlInput) || !invoiceIds.length || !geminiKey || !geminiModel || !spreadsheetId || !saJson) {
-            alert("Please complete all fields (Image, IDs, and Settings).");
+    function handleImageFile(file) {
+        if (!file.type.startsWith('image/')) {
+            alert('Please provide an image file.');
             return;
         }
+        selectedFile = file;
+        imagePathInput.value = '';
 
-        try {
-            processBtn.disabled = true;
-            processBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Processing...';
-            
-            let base64Image = null;
-            if (selectedFile) {
-                log("Reading local image file...");
-                base64Image = await fileToBase64(selectedFile);
-            } else {
-                log(`Fetching image from URL: ${urlInput}`);
-                try {
-                    const resp = await fetch(urlInput);
-                    if (!resp.ok) throw new Error("Failed to fetch image from URL");
-                    const blob = await resp.blob();
-                    base64Image = await fileToBase64(blob);
-                } catch (e) {
-                    throw new Error("Could not load image from URL. Browsers block local C:\\ paths. Please drag & drop or use Ctrl+V to paste the image instead.");
-                }
-            }
-            
-            log("Sending to Gemini...");
-            const extractedRows = await callGemini(geminiKey, base64Image, invoiceIds, geminiModel);
-            log(`Extracted ${extractedRows.length} rows.`);
-
-            log("Authenticating with Google Sheets...");
-            const accessToken = await getGoogleAccessToken(JSON.parse(saJson));
-            
-            log("Pushing to Google Sheets CONTAINER sheet...");
-            await appendToGoogleSheets(accessToken, spreadsheetId, extractedRows);
-            log("Successfully pushed to Google Sheets.");
-
-            log("Fetching updated sheet data for all tabs...");
-            await fetchAndRenderSheet(accessToken, spreadsheetId);
-
-        } catch (err) {
-            log(`ERROR: ${err.message}`);
-            console.error(err);
-        } finally {
-            processBtn.disabled = false;
-            processBtn.innerHTML = '<i class="fa-solid fa-bolt me-1"></i>Extract & Sync';
-        }
-    });
-
-    fetchBtn.addEventListener('click', async () => {
-        const spreadsheetId = spreadsheetIdInput.value;
-        const saJson = serviceAccountInput.value;
-        if (!spreadsheetId || !saJson) {
-            alert("Please provide Spreadsheet ID and Service Account JSON in Settings.");
-            return;
-        }
-
-        try {
-            fetchBtn.disabled = true;
-            fetchBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i>Fetching...';
-            log("Authenticating with Google Sheets API...");
-            const accessToken = await getGoogleAccessToken(JSON.parse(saJson));
-            log("Fetching sheet data for all tabs...");
-            await fetchAndRenderSheet(accessToken, spreadsheetId);
-        } catch (err) {
-            log(`ERROR: ${err.message}`);
-        } finally {
-            fetchBtn.disabled = false;
-            fetchBtn.innerHTML = '<i class="fa-solid fa-rotate me-1"></i>Refresh Data';
-        }
-    });
-
-    // Helper Functions
-    function log(message) {
-        const div = document.createElement('div');
-        div.textContent = `> ${new Date().toLocaleTimeString()}: ${message}`;
-        logContainer.appendChild(div);
-        logContainer.scrollTop = logContainer.scrollHeight;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            imagePreview.src = e.target.result;
+            imagePreview.classList.remove('hidden');
+            fileNameDisplay.textContent = file.name || 'Pasted Image';
+            fileNameDisplay.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
     }
 
     function fileToBase64(file) {
@@ -547,6 +742,72 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // =========================================================================
+    // Google OAuth Token Caching & Authorized Fetch (with 401 Retry)
+    // =========================================================================
+    function getServiceAccount() {
+        const raw = serviceAccountInput.value.trim();
+        if (!raw) {
+            throw new Error('Service Account JSON is missing in Settings.');
+        }
+        try {
+            return JSON.parse(raw);
+        } catch (e) {
+            throw new Error('Invalid Service Account JSON format.');
+        }
+    }
+
+    async function getGoogleAccessToken(sa, forceRefresh = false) {
+        if (!forceRefresh && cachedAccessToken && Date.now() < tokenExpiresAt - 60000) {
+            return cachedAccessToken;
+        }
+
+        const header = { alg: 'RS256', typ: 'JWT' };
+        const now = Math.floor(Date.now() / 1000);
+        const payload = {
+            iss: sa.client_email,
+            scope: 'https://www.googleapis.com/auth/spreadsheets',
+            aud: 'https://oauth2.googleapis.com/token',
+            exp: now + 3600,
+            iat: now
+        };
+
+        const sJWT = KJUR.jws.JWS.sign('RS256', JSON.stringify(header), JSON.stringify(payload), sa.private_key);
+        const resp = await fetch('https://oauth2.googleapis.com/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${sJWT}`
+        });
+
+        if (!resp.ok) {
+            const error = await resp.json().catch(() => ({}));
+            throw new Error(`Google Auth error: ${error.error_description || error.error || resp.statusText}`);
+        }
+
+        const data = await resp.json();
+        cachedAccessToken = data.access_token;
+        tokenExpiresAt = Date.now() + (Number(data.expires_in) || 3600) * 1000;
+        return cachedAccessToken;
+    }
+
+    async function authorizedFetch(url, options = {}, sa = null) {
+        const account = sa || getServiceAccount();
+        let token = await getGoogleAccessToken(account, false);
+        const headers = { ...(options.headers || {}), Authorization: `Bearer ${token}` };
+        let resp = await fetch(url, { ...options, headers });
+
+        if (resp.status === 401) {
+            log('Access token expired. Re-authenticating with Google...');
+            token = await getGoogleAccessToken(account, true);
+            const retryHeaders = { ...(options.headers || {}), Authorization: `Bearer ${token}` };
+            resp = await fetch(url, { ...options, headers: retryHeaders });
+        }
+        return resp;
+    }
+
+    // =========================================================================
+    // Gemini OCR & Sheets Append
+    // =========================================================================
     async function callGemini(apiKey, base64Image, clientIds, modelName) {
         const model = modelName || 'gemini-3.1-flash-lite-preview';
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
@@ -554,7 +815,7 @@ document.addEventListener('DOMContentLoaded', () => {
             contents: [{
                 parts: [
                     { text: PROMPT },
-                    { inline_data: { mime_type: "image/jpeg", data: base64Image } }
+                    { inline_data: { mime_type: 'image/jpeg', data: base64Image } }
                 ]
             }]
         };
@@ -566,15 +827,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         if (!resp.ok) {
-            const error = await resp.json();
-            throw new Error(`Gemini API error: ${error.error.message}`);
+            const error = await resp.json().catch(() => ({}));
+            throw new Error(`Gemini API error: ${error.error?.message || resp.statusText}`);
         }
 
         const data = await resp.json();
         const text = data.candidates[0].content.parts[0].text;
-        
-        const lines = text.trim().split('\n');
-        const rows = lines.map((line, index) => {
+        const lines = text.trim().split('\n').filter(l => l.trim().length > 0);
+
+        return lines.map((line, index) => {
             const cols = line.split(',').map(c => c.trim());
             if (cols.length === 9 && /^[A-Z]{4}-?\d{7}$/i.test(cols[1])) {
                 cols.unshift('');
@@ -588,222 +849,1093 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             return finalCols;
         });
-
-        return rows;
     }
 
-    async function getGoogleAccessToken(sa) {
-        const header = { alg: 'RS256', typ: 'JWT' };
-        const now = Math.floor(Date.now() / 1000);
-        const payload = {
-            iss: sa.client_email,
-            scope: 'https://www.googleapis.com/auth/spreadsheets',
-            aud: 'https://oauth2.googleapis.com/token',
-            exp: now + 3600,
-            iat: now
-        };
-
-        const sHeader = JSON.stringify(header);
-        const sPayload = JSON.stringify(payload);
-        const sJWT = KJUR.jws.JWS.sign("RS256", sHeader, sPayload, sa.private_key);
-
-        const resp = await fetch('https://oauth2.googleapis.com/token', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${sJWT}`
-        });
-
-        if (!resp.ok) {
-            const error = await resp.json();
-            throw new Error(`Google Auth error: ${error.error_description || error.error}`);
-        }
-
-        const data = await resp.json();
-        return data.access_token;
-    }
-
-    async function appendToGoogleSheets(token, spreadsheetId, rows) {
+    async function appendToGoogleSheets(spreadsheetId, rows, sa) {
         const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/CONTAINER!A1:append?valueInputOption=USER_ENTERED`;
         const formattedRows = rows.map(row => {
             const r = [...row];
-            while (r.length < 10) {
-                r.push('');
-            }
+            while (r.length < 10) r.push('');
             return [...r.slice(0, 9), '', '', r[9]];
         });
-        const body = { values: formattedRows };
 
-        const resp = await fetch(url, {
+        const resp = await authorizedFetch(url, {
             method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(body)
-        });
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ values: formattedRows })
+        }, sa);
 
         if (!resp.ok) {
-            const error = await resp.json();
-            throw new Error(`Google Sheets Append error: ${error.error.message}`);
+            const error = await resp.json().catch(() => ({}));
+            throw new Error(`Google Sheets Append error: ${error.error?.message || resp.statusText}`);
         }
     }
 
-    // Fetch and cache sheet data for all tabs in a single batch request
-    async function fetchAndRenderSheet(token, spreadsheetId) {
-        const range2026 = encodeURIComponent(TABS_CONFIG[0].fetchRange);
-        const rangeLocal = encodeURIComponent(TABS_CONFIG[1].fetchRange);
-        const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?ranges=${range2026}&ranges=${rangeLocal}&fields=sheets(properties(title),data(rowData(values(effectiveValue,effectiveFormat(backgroundColor)))))`;
+    async function handleExtractAndSync() {
+        const invoiceIds = invoiceIdsInput.value.trim().split(/[,\n]+/).map(id => id.trim()).filter(Boolean);
+        const geminiKey = geminiKeyInput.value.trim();
+        const geminiModel = geminiModelInput.value.trim() || 'gemini-3.1-flash-lite-preview';
+        const spreadsheetId = spreadsheetIdInput.value.trim();
+        const saJson = serviceAccountInput.value.trim();
+        const urlInput = imagePathInput.value.trim();
 
-        try {
-            const resp = await fetch(url, {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
-
-            if (!resp.ok) {
-                // Fallback to fetch single active tab
-                return await fetchSingleTab(token, spreadsheetId, currentTabIndex);
-            }
-
-            const data = await resp.json();
-            if (data.sheets && data.sheets.length > 0) {
-                data.sheets.forEach(sheet => {
-                    const title = sheet.properties?.title;
-                    const rowData = sheet.data && sheet.data[0] ? (sheet.data[0].rowData || []) : [];
-                    const matchingTab = TABS_CONFIG.find(t => t.sheetName === title);
-                    if (matchingTab) {
-                        localStorage.setItem(matchingTab.cacheKey, JSON.stringify(rowData));
-                        if (matchingTab === TABS_CONFIG[currentTabIndex]) {
-                            currentSheetData = rowData;
-                        }
-                    }
-                });
-                renderTable(currentSheetData);
-                log(`Fetched & cached updated data for all sheets.`);
-            }
-        } catch (e) {
-            log(`Multi-sheet fetch fallback: ${e.message}`);
-            await fetchSingleTab(token, spreadsheetId, currentTabIndex);
-        }
-    }
-
-    async function fetchSingleTab(token, spreadsheetId, tabIdx) {
-        const tab = TABS_CONFIG[tabIdx];
-        const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?ranges=${encodeURIComponent(tab.fetchRange)}&fields=sheets(data(rowData(values(effectiveValue,effectiveFormat(backgroundColor)))))`;
-
-        const resp = await fetch(url, {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-
-        if (!resp.ok) {
-            const error = await resp.json();
-            throw new Error(`Google Sheets Fetch error: ${error.error?.message || error.error || resp.statusText}`);
-        }
-
-        const data = await resp.json();
-        const sheet = data.sheets[0];
-        const rowData = sheet.data && sheet.data[0] ? (sheet.data[0].rowData || []) : [];
-        currentSheetData = rowData;
-        localStorage.setItem(tab.cacheKey, JSON.stringify(rowData));
-        renderTable(currentSheetData);
-        log(`Fetched & cached data for [${tab.tabTitle}].`);
-    }
-
-    // Commit Cross Border Date to specific sheet column
-    async function commitCrossBorderDate(tab, invoiceId, originalRowIndex, selectedDate, dateInput, commitBtn, actionTd) {
-        const spreadsheetId = spreadsheetIdInput.value;
-        const saJson = serviceAccountInput.value;
-        if (!spreadsheetId || !saJson) {
-            alert("Please provide Spreadsheet ID and Service Account JSON in the Settings panel.");
+        if ((!selectedFile && !urlInput) || !invoiceIds.length || !geminiKey || !spreadsheetId || !saJson) {
+            alert('Please complete all fields (Image, Invoice IDs, and Settings).');
             return;
         }
 
         try {
-            dateInput.disabled = true;
-            commitBtn.disabled = true;
-            commitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i>Saving';
-            log(`Marking invoice ${invoiceId} as crossed on ${tab.tabTitle} for ${selectedDate}...`);
+            processBtn.disabled = true;
+            processBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
 
-            const token = await getGoogleAccessToken(JSON.parse(saJson));
+            let base64Image = null;
+            if (selectedFile) {
+                log('Reading local image file...');
+                base64Image = await fileToBase64(selectedFile);
+            } else {
+                log(`Fetching image from URL: ${urlInput}`);
+                try {
+                    const resp = await fetch(urlInput);
+                    if (!resp.ok) throw new Error('Failed to fetch image from URL');
+                    const blob = await resp.blob();
+                    base64Image = await fileToBase64(blob);
+                } catch (e) {
+                    throw new Error('Could not load image from URL. Please select, drop, or paste the image instead.');
+                }
+            }
 
-            // Quote sheet name if needed
+            log('Sending manifest image to Gemini...');
+            const extractedRows = await callGemini(geminiKey, base64Image, invoiceIds, geminiModel);
+            log(`Extracted ${extractedRows.length} row(s).`);
+
+            const sa = getServiceAccount();
+            log('Pushing extracted rows to CONTAINER sheet...');
+            await appendToGoogleSheets(spreadsheetId, extractedRows, sa);
+            log('Successfully pushed to Google Sheets.');
+
+            await syncTab(currentTabIndex);
+        } catch (err) {
+            log(`ERROR: ${err.message}`);
+            alert(err.message);
+        } finally {
+            processBtn.disabled = false;
+            processBtn.innerHTML = '<i class="fa-solid fa-bolt"></i>Extract &amp; Sync';
+        }
+    }
+
+    processBtn.addEventListener('click', handleExtractAndSync);
+    invoiceIdsInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !processBtn.disabled) {
+            e.preventDefault();
+            handleExtractAndSync();
+        }
+    });
+
+    // =========================================================================
+    // Two-Phase Delta Sync Engine (Parity with MainWindow.cpp)
+    // =========================================================================
+    function isRowActiveForColorCheck(tabIdx, row, todayStr) {
+        if (!row || row.length === 0) return false;
+
+        if (tabIdx === 0) {
+            const client = getCellVal(row, 1);
+            const invNo = getCellVal(row, 2);
+            const refNo = getCellVal(row, 3);
+            const cLower = client.toLowerCase();
+            const iLower = invNo.toLowerCase();
+            if (cLower === 'client' || iLower === 'invoice_no' || iLower === 'invoice' || iLower === 'invoice no') {
+                return false;
+            }
+            if (!client && !invNo && !refNo) return false;
+
+            if (isRedColor(getCellColor(row, 3))) return true;
+
+            const crossVal = formatDateIfSerial(getCellVal(row, 6));
+            if (!crossVal) return true;
+            if (crossVal.toLowerCase() === todayStr.toLowerCase()) return true;
+            if (isGreenColor(getCellColor(row, 6))) return true;
+
+            const containerVal = getCellVal(row, 8).trim();
+            const billVal = getCellVal(row, 9).trim();
+            if (!containerVal || !billVal) return true;
+
+            return false;
+        } else {
+            const noVal = getCellVal(row, 0);
+            const clientName = getCellVal(row, 1);
+            const invNo = getCellVal(row, 5);
+            const refNo = getCellVal(row, 6);
+            const nLower = noVal.toLowerCase();
+            const iLower = invNo.toLowerCase();
+            const cLower = clientName.toLowerCase();
+            if (nLower === 'n.o' || nLower === 'no' || iLower === 'invoice no' || iLower === 'invoice_no' || cLower === 'client name') {
+                return false;
+            }
+            if (!invNo && !refNo) return false;
+
+            if (isRedColor(getCellColor(row, 6))) return true;
+
+            const crossVal = formatDateIfSerial(getCellVal(row, 9));
+            if (!crossVal) return true;
+            if (crossVal.toLowerCase() === todayStr.toLowerCase()) return true;
+            if (isGreenColor(getCellColor(row, 9))) return true;
+
+            return false;
+        }
+    }
+
+    function coalesceRowRanges(sheetName, lastColLetter, rows, maxGap = 5) {
+        if (!rows || rows.length === 0) return [];
+        const sheetRef = sheetName.includes(' ') ? `'${sheetName}'` : sheetName;
+        const ranges = [];
+        let rangeStart = rows[0];
+        let rangeEnd = rows[0];
+
+        for (let i = 1; i < rows.length; i++) {
+            const r = rows[i];
+            if (r <= rangeEnd + maxGap) {
+                rangeEnd = r;
+            } else {
+                ranges.push(`${sheetRef}!A${rangeStart + 1}:${lastColLetter}${rangeEnd + 1}`);
+                rangeStart = r;
+                rangeEnd = r;
+            }
+        }
+        ranges.push(`${sheetRef}!A${rangeStart + 1}:${lastColLetter}${rangeEnd + 1}`);
+        return ranges;
+    }
+
+    async function syncTab(tabIdx) {
+        if (tabIdx < 0 || tabIdx >= TABS_CONFIG.length) return;
+        const spreadsheetId = spreadsheetIdInput.value.trim();
+        if (!spreadsheetId || !serviceAccountInput.value.trim()) {
+            alert('Please provide Spreadsheet ID and Service Account JSON in Settings.');
+            setPanelVisible(settingsContainer, toggleSettingsBtn, true);
+            return;
+        }
+        if (tabSyncing[tabIdx]) return;
+
+        const tab = TABS_CONFIG[tabIdx];
+        const t0 = performance.now();
+        tabSyncing[tabIdx] = true;
+        if (tabIdx === currentTabIndex) updateSyncButtonUI();
+
+        try {
+            const sa = getServiceAccount();
+
+            // Cold Sync when local cache is empty
+            if (!tabData[tabIdx] || tabData[tabIdx].length === 0) {
+                log(`Cold sync: fetching full '${tab.sheetName}' sheet...`);
+                const fields = 'sheets(data(rowData(values(effectiveValue,effectiveFormat(backgroundColor)))))';
+                const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?ranges=${encodeURIComponent(tab.fetchRange)}&fields=${encodeURIComponent(fields)}`;
+                const resp = await authorizedFetch(url, {}, sa);
+
+                if (!resp.ok) {
+                    const error = await resp.json().catch(() => ({}));
+                    throw new Error(`Google Sheets Fetch error: ${error.error?.message || resp.statusText}`);
+                }
+
+                const data = await resp.json();
+                const rowData = data.sheets?.[0]?.data?.[0]?.rowData || [];
+                tabData[tabIdx] = rowDataToCompactRows(rowData);
+                saveTabCache(tabIdx);
+
+                if (tabIdx === currentTabIndex) {
+                    renderActiveTab();
+                } else {
+                    updateTabNavCounts();
+                }
+
+                const elapsed = Math.round(performance.now() - t0);
+                log(`Full sync complete for '${tab.tabTitle}' in ${elapsed} ms (${tabData[tabIdx].length} rows).`);
+                return;
+            }
+
+            // Fast Delta Sync Phase 1: Values only
+            log(`Fast delta sync: scanning '${tab.sheetName}' values...`);
+            const valuesUrl = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(tab.fetchRange)}?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER`;
+            const valuesResp = await authorizedFetch(valuesUrl, {}, sa);
+
+            if (!valuesResp.ok) {
+                const error = await valuesResp.json().catch(() => ({}));
+                throw new Error(`Values fetch failed: ${error.error?.message || valuesResp.statusText}`);
+            }
+
+            const valuesData = await valuesResp.json();
+            const rawValueRows = valuesData.values || [];
+            const valueRows = rawValueRows.map(row =>
+                (Array.isArray(row) ? row : []).map(v => (v === null || v === undefined ? '' : String(v)))
+            );
+
+            const oldRows = tabData[tabIdx];
+            const oldCount = oldRows.length;
+            const newCount = valueRows.length;
+            const todayStr = formatDateDDMMMYYYY(new Date());
+            const recentTailWindow = 30;
+
+            const mergedRows = [];
+            const changedValueRows = [];
+            const rowsNeedingColors = [];
+
+            for (let r = 0; r < newCount; r++) {
+                const newVals = valueRows[r];
+                let valuesIdentical = false;
+
+                if (r < oldCount) {
+                    const oldRow = oldRows[r];
+                    const maxCols = Math.max(newVals.length, oldRow.length);
+                    valuesIdentical = true;
+                    for (let c = 0; c < maxCols; c++) {
+                        const newV = c < newVals.length ? newVals[c] : '';
+                        const oldV = c < oldRow.length ? oldRow[c][0] : '';
+                        if (newV !== oldV) {
+                            valuesIdentical = false;
+                            break;
+                        }
+                    }
+                }
+
+                if (valuesIdentical) {
+                    mergedRows.push(oldRows[r]);
+                    if (r >= newCount - recentTailWindow || isRowActiveForColorCheck(tabIdx, oldRows[r], todayStr)) {
+                        rowsNeedingColors.push(r);
+                    }
+                } else {
+                    const newRow = newVals.map((val, c) => {
+                        const preservedColor = (r < oldCount && c < oldRows[r].length) ? oldRows[r][c][1] : '';
+                        return [val, preservedColor];
+                    });
+                    mergedRows.push(newRow);
+                    changedValueRows.push(r);
+                    rowsNeedingColors.push(r);
+                }
+            }
+
+            tabData[tabIdx] = mergedRows;
+            const rowsTruncated = newCount < oldCount;
+
+            if (changedValueRows.length > 0 || rowsTruncated) {
+                saveTabCache(tabIdx);
+                if (tabIdx === currentTabIndex) {
+                    renderActiveTab();
+                } else {
+                    updateTabNavCounts();
+                }
+            }
+
+            if (rowsNeedingColors.length === 0) {
+                const elapsed = Math.round(performance.now() - t0);
+                log(`Fast delta sync complete for '${tab.tabTitle}' in ${elapsed} ms (0 changes).`);
+                return;
+            }
+
+            // Fast Delta Sync Phase 2: Coalesced background colors for active/changed/tail rows
+            let colorRanges;
+            if (newCount > 50 && rowsNeedingColors.length > Math.floor((newCount * 6) / 10)) {
+                const sheetRef = tab.sheetName.includes(' ') ? `'${tab.sheetName}'` : tab.sheetName;
+                colorRanges = [`${sheetRef}!A1:${tab.lastColLetter}${newCount}`];
+            } else {
+                colorRanges = coalesceRowRanges(tab.sheetName, tab.lastColLetter, rowsNeedingColors, 5);
+                if (colorRanges.length > 35) {
+                    colorRanges = coalesceRowRanges(tab.sheetName, tab.lastColLetter, rowsNeedingColors, 20);
+                }
+            }
+
+            const diffElapsed = Math.round(performance.now() - t0);
+            log(`Values diffed in ${diffElapsed} ms (${changedValueRows.length} row(s) changed). Fetching colors for ${rowsNeedingColors.length}/${newCount} row(s) in ${colorRanges.length} range(s)...`);
+
+            const queryParts = colorRanges.map(r => `ranges=${encodeURIComponent(r)}`);
+            queryParts.push(`fields=${encodeURIComponent('sheets(data(startRow,rowData(values(effectiveFormat(backgroundColor)))))')}`);
+            const colorUrl = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?${queryParts.join('&')}`;
+
+            const colorResp = await authorizedFetch(colorUrl, {}, sa);
+            if (!colorResp.ok) {
+                const error = await colorResp.json().catch(() => ({}));
+                throw new Error(`Color delta fetch failed: ${error.error?.message || colorResp.statusText}`);
+            }
+
+            const colorDoc = await colorResp.json();
+            const dataBlocks = colorDoc.sheets?.[0]?.data || [];
+            const rowColorsMap = new Map();
+
+            dataBlocks.forEach(block => {
+                const startRow = block.startRow || 0;
+                const rowData = block.rowData || [];
+                rowData.forEach((rd, i) => {
+                    const colors = (rd.values || []).map(v => rgbObjToHex(v?.effectiveFormat?.backgroundColor));
+                    rowColorsMap.set(startRow + i, colors);
+                });
+            });
+
+            const colorChangedRows = [];
+            rowsNeedingColors.forEach(r => {
+                if (r < 0 || r >= tabData[tabIdx].length) return;
+                const newColors = rowColorsMap.get(r) || [];
+                const row = tabData[tabIdx][r];
+                const maxCols = Math.max(row.length, newColors.length);
+                let rowModified = false;
+
+                for (let c = 0; c < maxCols; c++) {
+                    const targetColor = c < newColors.length ? newColors[c] : '';
+                    if (c < row.length) {
+                        if (row[c][1] !== targetColor) {
+                            row[c][1] = targetColor;
+                            rowModified = true;
+                        }
+                    } else if (targetColor !== '') {
+                        while (row.length < c) {
+                            row.push(['', '']);
+                        }
+                        row.push(['', targetColor]);
+                        rowModified = true;
+                    }
+                }
+                if (rowModified) {
+                    colorChangedRows.push(r);
+                }
+            });
+
+            if (colorChangedRows.length > 0) {
+                saveTabCache(tabIdx);
+                if (tabIdx === currentTabIndex) {
+                    renderActiveTab();
+                } else {
+                    updateTabNavCounts();
+                }
+            }
+
+            const totalElapsed = Math.round(performance.now() - t0);
+            log(`Delta sync complete for '${tab.tabTitle}' in ${totalElapsed} ms (${colorChangedRows.length} color-updated row(s)).`);
+        } catch (err) {
+            log(`ERROR syncing '${tab.tabTitle}': ${err.message}`);
+            alert(`Sync failed for ${tab.tabTitle}: ${err.message}`);
+        } finally {
+            tabSyncing[tabIdx] = false;
+            if (tabIdx === currentTabIndex) updateSyncButtonUI();
+        }
+    }
+
+    async function syncBothTabs() {
+        await Promise.all([syncTab(0), syncTab(1)]);
+    }
+
+    fetchBtn.addEventListener('click', () => syncTab(currentTabIndex));
+
+    // =========================================================================
+    // Row Analysis, KPI Strip & 3 Collapsible Alert Drawers
+    // =========================================================================
+    function resolveColumns(tabIdx, rows) {
+        const tab = TABS_CONFIG[tabIdx];
+        const headers = rows.length > 0
+            ? rows[0].map(cell => String(cell?.[0] ?? '').toUpperCase().trim())
+            : [];
+
+        const colMap = [];
+        tab.targetCols.forEach(tc => {
+            let colIndex = -1;
+            if (headers.length > 0) {
+                if (tc === 'N.O') {
+                    colIndex = headers.findIndex(h => h === 'N.O' || h === 'NO' || h === 'NO.' || h.includes('N.O') || h.includes('NO.'));
+                } else if (tc === 'CLIENT') {
+                    colIndex = headers.findIndex(h => h === 'CLIENT' || h === 'CLIENT NAME' || h === 'CUSTOMER');
+                    if (colIndex === -1) colIndex = headers.findIndex(h => h.includes('CLIENT') && !h.includes('IFL'));
+                } else if (tc === 'IFL-CLIENT') {
+                    colIndex = headers.findIndex(h => h.includes('IFL-CLIENT') || h.includes('IFL CLIENT') || h.includes('IFL'));
+                } else if (tc === 'INV DAT') {
+                    colIndex = headers.findIndex(h => h.includes('INV DAT') || h.includes('INV DATE') || h.includes('DATE'));
+                } else if (tc === 'INV NO') {
+                    colIndex = headers.findIndex(h => h.includes('INV NO') || h.includes('INVOICE') || h.includes('INV'));
+                } else if (tc === 'REF NO') {
+                    colIndex = headers.findIndex(h => h.includes('REF NO') || h.includes('REF'));
+                } else if (tc === 'PALLET: GROSS / AMOUNT' || tc.includes('GROSS') || tc.includes('AMOUNT')) {
+                    colIndex = headers.findIndex(h => h.includes('GROSS') || h.includes('AMOUNT') || h.includes('PALLET'));
+                } else {
+                    colIndex = headers.findIndex(h => h.includes(tc));
+                }
+            }
+
+            if (colIndex === -1) {
+                if (tabIdx === 1) {
+                    if (tc === 'N.O') colIndex = 0;
+                    else if (tc === 'CLIENT') colIndex = 1;
+                    else if (tc === 'INV NO') colIndex = 5;
+                    else if (tc === 'REF NO') colIndex = 6;
+                    else if (tc === 'INV DAT') colIndex = 8;
+                } else {
+                    if (tc === 'CLIENT') colIndex = 1;
+                    else if (tc === 'IFL-CLIENT') colIndex = 10;
+                    else if (tc === 'INV NO') colIndex = 2;
+                    else if (tc === 'REF NO') colIndex = 3;
+                    else if (tc === 'INV DAT') colIndex = 5;
+                    else if (tc === 'CONTAINER') colIndex = 8;
+                    else if (tc === 'BILL') colIndex = 9;
+                    else if (tc === 'PALLET: GROSS / AMOUNT' || tc.includes('GROSS') || tc.includes('AMOUNT')) colIndex = 12;
+                }
+            }
+
+            if (colIndex !== -1) {
+                colMap.push({ name: tc, index: colIndex });
+            }
+        });
+
+        let refNoColIdx = tab.refNoColIndex;
+        let crossColIdx = tab.crossColIndex;
+        if (headers.length > 0) {
+            const dynRef = headers.findIndex(h => h === 'REF NO' || h.includes('REF NO') || h === 'REF');
+            if (dynRef !== -1) refNoColIdx = dynRef;
+            const dynCross = headers.findIndex(h => h === 'CROSS BORDER' || h === 'CROSS' || h.includes('CROSS') || h.includes('ACTUAL LOADING DATE'));
+            if (dynCross !== -1) crossColIdx = dynCross;
+        }
+
+        const invCol = colMap.find(c => c.name === 'INV NO') || { index: tabIdx === 1 ? 5 : 2 };
+        const clientCol = colMap.find(c => c.name === 'CLIENT') || { index: 1 };
+        const noCol = colMap.find(c => c.name === 'N.O') || { index: 0 };
+
+        return { colMap, invCol, clientCol, noCol, refNoColIdx, crossColIdx };
+    }
+
+    function analyzeTabRows(tabIdx, rows) {
+        const meta = resolveColumns(tabIdx, rows);
+        const validRows = [];
+        const redInvoices = [];
+        const crossTodayInvoices = [];
+        const undecidedInvoices = [];
+
+        const todayStr = formatDateDDMMMYYYY(new Date());
+
+        for (let i = rows.length - 1; i >= 0; i--) {
+            const row = rows[i];
+            if (!row || row.length === 0) continue;
+
+            const clientVal = getCellVal(row, meta.clientCol.index).trim();
+            const invVal = getCellVal(row, meta.invCol.index).trim();
+            const refVal = getCellVal(row, meta.refNoColIdx).trim();
+            const noVal = tabIdx === 1 ? getCellVal(row, meta.noCol.index).trim() : '';
+
+            const lowerInv = invVal.toLowerCase();
+            const lowerClient = clientVal.toLowerCase();
+            const lowerNo = noVal.toLowerCase();
+
+            if (tabIdx === 0) {
+                if (lowerClient === 'client' || lowerInv === 'invoice_no' || lowerInv === 'invoice' || lowerInv === 'invoice no' || lowerInv === 'inv no') {
+                    continue;
+                }
+            } else {
+                if (lowerNo === 'n.o' || lowerNo === 'no' || lowerInv === 'invoice no' || lowerInv === 'invoice_no' || lowerInv === 'inv no' || lowerClient === 'client name') {
+                    continue;
+                }
+            }
+
+            if (!clientVal && !invVal && !refVal) continue;
+
+            validRows.push({
+                originalRowIndex: i + 1,
+                row,
+                invVal
+            });
+        }
+
+        // Compute alerts in natural sheet order (0 .. n-1), matching MainWindow.cpp
+        for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            if (!row || row.length === 0) continue;
+
+            const clientVal = getCellVal(row, meta.clientCol.index).trim();
+            const invVal = getCellVal(row, meta.invCol.index).trim();
+            const refVal = getCellVal(row, meta.refNoColIdx).trim();
+            const noVal = tabIdx === 1 ? getCellVal(row, meta.noCol.index).trim() : '';
+
+            const lowerInv = invVal.toLowerCase();
+            const lowerClient = clientVal.toLowerCase();
+            const lowerNo = noVal.toLowerCase();
+
+            if (tabIdx === 0) {
+                if (lowerClient === 'client' || lowerInv === 'invoice_no' || lowerInv === 'invoice' || lowerInv === 'invoice no' || lowerInv === 'inv no') continue;
+                if (!clientVal && !invVal && !refVal) continue;
+            } else {
+                if (lowerNo === 'n.o' || lowerNo === 'no' || lowerInv === 'invoice no' || lowerInv === 'invoice_no' || lowerInv === 'inv no' || lowerClient === 'client name') continue;
+                if (!invVal && !refVal) continue;
+            }
+
+            if (!invVal) continue;
+
+            const refBg = getCellColor(row, meta.refNoColIdx);
+            const crossRaw = getCellVal(row, meta.crossColIdx);
+            const crossFormatted = formatDateIfSerial(crossRaw);
+            const crossBg = getCellColor(row, meta.crossColIdx);
+
+            if (isRedColor(refBg)) {
+                redInvoices.push(invVal);
+            } else {
+                const isCrossingToday =
+                    (crossFormatted && crossFormatted.toLowerCase() === todayStr.toLowerCase()) ||
+                    isSameDateAsToday(crossRaw) ||
+                    isGreenColor(crossBg);
+
+                if (isCrossingToday) {
+                    crossTodayInvoices.push(invVal);
+                } else if (!crossFormatted.trim()) {
+                    undecidedInvoices.push(invVal);
+                }
+            }
+        }
+
+        const uniqueRed = [];
+        redInvoices.forEach(inv => {
+            if (!uniqueRed.includes(inv)) uniqueRed.push(inv);
+        });
+
+        const uniqueUndecided = [];
+        undecidedInvoices.forEach(inv => {
+            if (!uniqueUndecided.includes(inv) && !uniqueRed.includes(inv)) {
+                uniqueUndecided.push(inv);
+            }
+        });
+
+        const uniqueToday = [];
+        crossTodayInvoices.forEach(inv => {
+            if (!uniqueToday.includes(inv)) uniqueToday.push(inv);
+        });
+
+        return {
+            ...meta,
+            validRows,
+            uniqueRed,
+            uniqueUndecided,
+            uniqueToday
+        };
+    }
+
+    function setAlertDrawer(drawerType) {
+        const current = activeDrawer[currentTabIndex];
+        let next = current === drawerType ? 0 : drawerType;
+
+        const redCount = parseInt(kpiRedCount.textContent || '0', 10);
+        const undecidedCount = parseInt(kpiUndecidedCount.textContent || '0', 10);
+        const todayCount = parseInt(kpiTodayCount.textContent || '0', 10);
+
+        if (next === 1 && redCount === 0) next = 0;
+        if (next === 2 && undecidedCount === 0) next = 0;
+        if (next === 3 && todayCount === 0) next = 0;
+
+        activeDrawer[currentTabIndex] = next;
+        updateDrawerVisibilityUI(redCount, undecidedCount, todayCount);
+    }
+
+    function updateDrawerVisibilityUI(redCount, undecidedCount, todayCount) {
+        const d = activeDrawer[currentTabIndex];
+        alertDrawerRed.classList.toggle('hidden', d !== 1 || redCount === 0);
+        alertDrawerAmber.classList.toggle('hidden', d !== 2 || undecidedCount === 0);
+        alertDrawerGreen.classList.toggle('hidden', d !== 3 || todayCount === 0);
+
+        kpiRedCard.classList.toggle('kpi-active', d === 1 && redCount > 0);
+        kpiUndecidedCard.classList.toggle('kpi-active', d === 2 && undecidedCount > 0);
+        kpiTodayCard.classList.toggle('kpi-active', d === 3 && todayCount > 0);
+
+        const updateChevron = (el, count, active) => {
+            if (!el) return;
+            el.classList.toggle('hidden', count === 0);
+            el.className = `fa-solid ${active ? 'fa-chevron-up' : 'fa-chevron-down'} kpi-chevron${count === 0 ? ' hidden' : ''}`;
+        };
+        updateChevron(kpiRedChevron, redCount, d === 1);
+        updateChevron(kpiUndecidedChevron, undecidedCount, d === 2);
+        updateChevron(kpiTodayChevron, todayCount, d === 3);
+    }
+
+    function renderKpisAndDrawers(analysis) {
+        const total = analysis.validRows.length;
+        const redCount = analysis.uniqueRed.length;
+        const undecidedCount = analysis.uniqueUndecided.length;
+        const todayCount = analysis.uniqueToday.length;
+
+        kpiTotalCount.textContent = String(total);
+        kpiRedCount.textContent = String(redCount);
+        kpiUndecidedCount.textContent = String(undecidedCount);
+        kpiTodayCount.textContent = String(todayCount);
+
+        kpiRedCard.classList.toggle('kpi-muted', redCount === 0);
+        kpiUndecidedCard.classList.toggle('kpi-muted', undecidedCount === 0);
+        kpiTodayCard.classList.toggle('kpi-muted', todayCount === 0);
+
+        const populateDrawerPills = (container, list, badgeClass) => {
+            container.innerHTML = '';
+            list.forEach(invNo => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = badgeClass;
+                btn.textContent = invNo;
+                btn.addEventListener('click', () => {
+                    if (searchInput.value === invNo) {
+                        searchInput.value = '';
+                    } else {
+                        searchInput.value = invNo;
+                        tableCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                    syncSearchClearBtn();
+                    renderActiveTab();
+                });
+                container.appendChild(btn);
+            });
+        };
+
+        redDrawerLabel.textContent = `${redCount} red invoice(s) yet to cross border — tap any invoice pill to filter`;
+        populateDrawerPills(redInvoiceBadges, analysis.uniqueRed, 'badge-pill-red');
+
+        undecidedDrawerLabel.textContent = `${undecidedCount} invoice(s) with blank crossing date — tap any invoice pill to filter`;
+        populateDrawerPills(undecidedInvoiceBadges, analysis.uniqueUndecided, 'badge-pill-amber');
+
+        todayDrawerLabel.textContent = `${todayCount} invoice(s) crossing today — tap any invoice pill to filter`;
+        populateDrawerPills(greenInvoiceBadges, analysis.uniqueToday, 'badge-pill-green');
+
+        const curD = activeDrawer[currentTabIndex];
+        if ((curD === 1 && redCount === 0) || (curD === 2 && undecidedCount === 0) || (curD === 3 && todayCount === 0)) {
+            activeDrawer[currentTabIndex] = 0;
+        }
+        updateDrawerVisibilityUI(redCount, undecidedCount, todayCount);
+    }
+
+    kpiTotalCard.addEventListener('click', () => {
+        searchInput.value = '';
+        syncSearchClearBtn();
+        activeDrawer[currentTabIndex] = 0;
+        renderActiveTab();
+    });
+    kpiRedCard.addEventListener('click', () => setAlertDrawer(1));
+    kpiUndecidedCard.addEventListener('click', () => setAlertDrawer(2));
+    kpiTodayCard.addEventListener('click', () => setAlertDrawer(3));
+
+    closeRedDrawerBtn.addEventListener('click', () => setAlertDrawer(0));
+    closeAmberDrawerBtn.addEventListener('click', () => setAlertDrawer(0));
+    closeGreenDrawerBtn.addEventListener('click', () => setAlertDrawer(0));
+
+    // =========================================================================
+    // Search & Sorting
+    // =========================================================================
+    function syncSearchClearBtn() {
+        if (!clearSearchInputBtn) return;
+        clearSearchInputBtn.classList.toggle('hidden', searchInput.value.trim().length === 0);
+    }
+
+    if (clearSearchInputBtn) {
+        clearSearchInputBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            syncSearchClearBtn();
+            renderActiveTab();
+        });
+    }
+
+    searchInput.addEventListener('input', () => {
+        syncSearchClearBtn();
+        renderActiveTab();
+    });
+
+    function getSortValue(rowObj, colIdx, colName) {
+        const raw = getCellVal(rowObj.row, colIdx).trim();
+        if (colName === 'INV DAT') {
+            const formatted = formatDateIfSerial(raw);
+            const d = parseFlexibleDate(formatted);
+            return d ? d.getTime() : formatted.toLowerCase();
+        }
+        if (colName === 'N.O' || colName.includes('GROSS') || colName.includes('AMOUNT')) {
+            const cleaned = raw.replace(/,/g, '');
+            const num = parseFloat(cleaned);
+            if (!isNaN(num) && /^-?\d+(\.\d+)?$/.test(cleaned)) {
+                return num;
+            }
+        }
+        return raw.toLowerCase();
+    }
+
+    function toggleColumnSort(colIdx) {
+        const state = sortState[currentTabIndex];
+        if (state.col !== colIdx) {
+            state.col = colIdx;
+            state.dir = 'asc';
+        } else if (state.dir === 'asc') {
+            state.dir = 'desc';
+        } else {
+            state.col = -1;
+            state.dir = 'none';
+        }
+        renderActiveTab();
+    }
+
+    // =========================================================================
+    // Table Rendering (Status Pills, Soft Tints, Action Buttons)
+    // =========================================================================
+    function createStatusPillElement(text, variantClass) {
+        const span = document.createElement('span');
+        span.className = `status-pill ${variantClass}`;
+        const dot = document.createElement('span');
+        dot.className = 'status-dot';
+        const txt = document.createElement('span');
+        txt.textContent = text;
+        span.appendChild(dot);
+        span.appendChild(txt);
+        return span;
+    }
+
+    function renderActiveTab() {
+        updateTabNavCounts();
+        tableHeader.innerHTML = '';
+        tableBody.innerHTML = '';
+
+        const tab = TABS_CONFIG[currentTabIndex];
+        const rows = tabData[currentTabIndex];
+
+        if (!rows || rows.length === 0) {
+            kpiTotalCount.textContent = '0';
+            kpiRedCount.textContent = '0';
+            kpiUndecidedCount.textContent = '0';
+            kpiTodayCount.textContent = '0';
+            kpiRedCard.classList.add('kpi-muted');
+            kpiUndecidedCard.classList.add('kpi-muted');
+            kpiTodayCard.classList.add('kpi-muted');
+            activeDrawer[currentTabIndex] = 0;
+            updateDrawerVisibilityUI(0, 0, 0);
+            rowCountPill.textContent = '0 rows';
+
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 10;
+            td.className = 'empty-table-cell';
+            td.innerHTML = `<i class="fa-solid fa-inbox" style="margin-right: 6px;"></i>No data loaded for ${tab.tabTitle}. Tap "Sync ${tab.tabTitle}" to load.`;
+            tr.appendChild(td);
+            tableBody.appendChild(tr);
+            return;
+        }
+
+        const analysis = analyzeTabRows(currentTabIndex, rows);
+        renderKpisAndDrawers(analysis);
+
+        const { colMap, validRows, refNoColIdx, crossColIdx } = analysis;
+        const sort = sortState[currentTabIndex];
+
+        // Render Header Row
+        colMap.forEach(col => {
+            const th = document.createElement('th');
+            if (col.name.includes('GROSS') || col.name.includes('AMOUNT')) {
+                th.classList.add('col-right');
+            }
+            const labelSpan = document.createElement('span');
+            labelSpan.textContent = col.name;
+            th.appendChild(labelSpan);
+
+            if (sort.col === col.index && sort.dir !== 'none') {
+                const icon = document.createElement('i');
+                icon.className = `fa-solid ${sort.dir === 'asc' ? 'fa-arrow-up' : 'fa-arrow-down'} sort-indicator`;
+                th.appendChild(icon);
+            }
+
+            th.addEventListener('click', () => toggleColumnSort(col.index));
+            tableHeader.appendChild(th);
+        });
+
+        const actionTh = document.createElement('th');
+        actionTh.textContent = tab.actionColTitle;
+        actionTh.className = 'col-action';
+        tableHeader.appendChild(actionTh);
+
+        // Search filter
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        let displayRows = validRows.filter(item => {
+            if (!searchTerm) return true;
+            return item.row.some(cell => String(cell?.[0] ?? '').toLowerCase().includes(searchTerm));
+        });
+
+        // Sort if user clicked a column
+        if (sort.col !== -1 && sort.dir !== 'none') {
+            const targetColObj = colMap.find(c => c.index === sort.col);
+            const colName = targetColObj ? targetColObj.name : '';
+            const mult = sort.dir === 'asc' ? 1 : -1;
+            displayRows = [...displayRows].sort((a, b) => {
+                const va = getSortValue(a, sort.col, colName);
+                const vb = getSortValue(b, sort.col, colName);
+                if (typeof va === 'number' && typeof vb === 'number') {
+                    return (va - vb) * mult;
+                }
+                return String(va).localeCompare(String(vb)) * mult;
+            });
+        }
+
+        // Update Row Count Pill
+        const totalValid = validRows.length;
+        const visibleCount = displayRows.length;
+        rowCountPill.textContent = visibleCount === totalValid
+            ? `${totalValid} rows`
+            : `${visibleCount} of ${totalValid} rows`;
+
+        if (displayRows.length === 0) {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = colMap.length + 1;
+            td.className = 'empty-table-cell';
+            td.textContent = 'No matching shipments found.';
+            tr.appendChild(td);
+            tableBody.appendChild(tr);
+            return;
+        }
+
+        const todayStr = formatDateDDMMMYYYY(new Date());
+        const fragment = document.createDocumentFragment();
+
+        displayRows.forEach(item => {
+            const { originalRowIndex, row, invVal } = item;
+            const tr = document.createElement('tr');
+
+            const refBg = getCellColor(row, refNoColIdx);
+            if (!isGreenColor(refBg)) {
+                tr.classList.add('mobile-unpassed-row');
+            }
+
+            // Data columns
+            colMap.forEach(col => {
+                const td = document.createElement('td');
+                td.setAttribute('data-label', col.name);
+
+                let rawVal = getCellVal(row, col.index).trim();
+                if (col.name === 'INV DAT') {
+                    rawVal = formatDateIfSerial(rawVal);
+                }
+
+                const cellColor = getCellColor(row, col.index);
+                const hasRed = isRedColor(cellColor);
+                const hasGreen = isGreenColor(cellColor);
+                const hasYellow = isYellowColor(cellColor);
+
+                if (col.name === 'CLIENT') td.classList.add('cell-client');
+                else if (col.name === 'INV NO' || col.name === 'REF NO') td.classList.add('cell-emphasis');
+                else if (col.name === 'N.O' || col.name === 'INV DAT') td.classList.add('cell-muted');
+                else if (col.name.includes('GROSS') || col.name.includes('AMOUNT')) td.classList.add('cell-right');
+
+                if (rawVal && (hasRed || hasGreen || hasYellow)) {
+                    const pillClass = hasRed ? 'status-pill-red' : (hasGreen ? 'status-pill-green' : 'status-pill-amber');
+                    td.appendChild(createStatusPillElement(rawVal, pillClass));
+                } else {
+                    td.textContent = rawVal;
+                    if (cellColor && !hasRed && !hasGreen && !hasYellow) {
+                        const rgb = parseHexColor(cellColor);
+                        if (rgb) {
+                            const alpha = isDarkMode ? 0.25 : 0.42;
+                            td.style.backgroundColor = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
+                        }
+                    }
+                }
+
+                if (!rawVal && !cellColor) {
+                    td.classList.add('empty-cell');
+                }
+                tr.appendChild(td);
+            });
+
+            // Action Cell
+            const actionTd = document.createElement('td');
+            actionTd.className = 'action-cell';
+            actionTd.setAttribute('data-label', tab.actionColTitle);
+
+            const crossRaw = getCellVal(row, crossColIdx).trim();
+            const crossFormatted = formatDateIfSerial(crossRaw);
+            const crossBg = getCellColor(row, crossColIdx);
+
+            const btnGroup = document.createElement('div');
+            btnGroup.className = 'action-btn-group';
+
+            if (isEditMode) {
+                const primaryBtn = document.createElement('button');
+                primaryBtn.type = 'button';
+                if (crossFormatted) {
+                    primaryBtn.className = 'btn-cell-revise';
+                    primaryBtn.textContent = `Revise ${crossFormatted}`;
+                    primaryBtn.title = `Revise crossing date (${crossFormatted})`;
+                } else {
+                    primaryBtn.className = 'btn-cell-cross';
+                    primaryBtn.textContent = 'Cross';
+                    primaryBtn.title = 'Commit crossing date';
+                }
+                primaryBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openCrossModal(currentTabIndex, originalRowIndex, invVal, crossFormatted);
+                });
+                btnGroup.appendChild(primaryBtn);
+
+                if (tab.allowContainerDelete && invVal) {
+                    const clearBtn = document.createElement('button');
+                    clearBtn.type = 'button';
+                    clearBtn.className = 'btn-cell-clear';
+                    clearBtn.title = `Delete container records for ${invVal}`;
+                    clearBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                    clearBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        deleteContainerRow(invVal, clearBtn);
+                    });
+                    btnGroup.appendChild(clearBtn);
+                }
+            } else if (crossFormatted) {
+                const isToday = crossFormatted.toLowerCase() === todayStr.toLowerCase() || isSameDateAsToday(crossRaw);
+                let pillClass = 'status-pill-slate';
+                if (isRedColor(crossBg)) pillClass = 'status-pill-red';
+                else if (isGreenColor(crossBg) || isToday) pillClass = 'status-pill-green';
+                else if (isYellowColor(crossBg)) pillClass = 'status-pill-amber';
+                btnGroup.appendChild(createStatusPillElement(crossFormatted, pillClass));
+            } else {
+                const crossBtn = document.createElement('button');
+                crossBtn.type = 'button';
+                crossBtn.className = 'btn-cell-cross';
+                crossBtn.textContent = 'Cross';
+                crossBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openCrossModal(currentTabIndex, originalRowIndex, invVal, '');
+                });
+                btnGroup.appendChild(crossBtn);
+            }
+
+            actionTd.appendChild(btnGroup);
+            tr.appendChild(actionTd);
+            fragment.appendChild(tr);
+        });
+
+        tableBody.appendChild(fragment);
+    }
+
+    // =========================================================================
+    // Cross / Revise Date Modal
+    // =========================================================================
+    function openCrossModal(tabIdx, originalRowIndex, invoiceId, currentVal) {
+        const tab = TABS_CONFIG[tabIdx];
+        pendingCrossContext = { tabIdx, originalRowIndex, invoiceId, currentVal };
+
+        crossModalTitle.textContent = currentVal ? 'Revise Border Crossing Date' : 'Commit Border Crossing Date';
+        crossModalSubtitle.textContent = `Invoice ${invoiceId || 'N/A'}  ·  ${tab.tabTitle}`;
+
+        const initialDate = parseFlexibleDate(currentVal) || new Date();
+        if (modalPicker) {
+            modalPicker.setDate(initialDate, true);
+        } else {
+            crossDateInput.value = formatDateDDMMMYYYY(initialDate);
+        }
+
+        crossDateModal.classList.remove('hidden');
+    }
+
+    function closeCrossModal() {
+        crossDateModal.classList.add('hidden');
+        pendingCrossContext = null;
+    }
+
+    function setQuickDateOffset(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        if (modalPicker) {
+            modalPicker.setDate(d, true);
+        } else {
+            crossDateInput.value = formatDateDDMMMYYYY(d);
+        }
+    }
+
+    quickYesterdayBtn.addEventListener('click', () => setQuickDateOffset(-1));
+    quickTodayBtn.addEventListener('click', () => setQuickDateOffset(0));
+    quickTomorrowBtn.addEventListener('click', () => setQuickDateOffset(1));
+    crossCancelBtn.addEventListener('click', closeCrossModal);
+    crossDateModal.addEventListener('click', (e) => {
+        if (e.target === crossDateModal) closeCrossModal();
+    });
+
+    crossConfirmBtn.addEventListener('click', async () => {
+        if (!pendingCrossContext) return;
+        const { tabIdx, originalRowIndex, invoiceId } = pendingCrossContext;
+        const tab = TABS_CONFIG[tabIdx];
+        const selectedDate = crossDateInput.value.trim();
+
+        if (!selectedDate) {
+            alert('Please select a date first.');
+            return;
+        }
+
+        const spreadsheetId = spreadsheetIdInput.value.trim();
+        if (!spreadsheetId || !serviceAccountInput.value.trim()) {
+            alert('Please provide Spreadsheet ID and Service Account JSON in Settings.');
+            return;
+        }
+
+        if (!confirm(`Are you sure you want to mark Invoice "${invoiceId}" as crossed border on ${selectedDate}?`)) {
+            return;
+        }
+
+        try {
+            crossConfirmBtn.disabled = true;
+            crossConfirmBtn.textContent = 'Saving...';
+
+            const sa = getServiceAccount();
             const sheetRef = tab.sheetName.includes(' ') ? `'${tab.sheetName}'` : tab.sheetName;
             const range = `${sheetRef}!${tab.crossColLetter}${originalRowIndex}`;
             const url = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/${encodeURIComponent(range)}?valueInputOption=USER_ENTERED`;
 
-            const resp = await fetch(url, {
+            log(`Committing border crossing date ${selectedDate} for Invoice ${invoiceId} in ${tab.sheetName} (Row ${originalRowIndex})...`);
+            const resp = await authorizedFetch(url, {
                 method: 'PUT',
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    values: [[selectedDate]]
-                })
-            });
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ values: [[selectedDate]] })
+            }, sa);
 
             if (!resp.ok) {
-                const error = await resp.json();
-                throw new Error(`Google Sheets Update error: ${error.error?.message || error.error || resp.statusText}`);
+                const error = await resp.json().catch(() => ({}));
+                throw new Error(`Google Sheets Update error: ${error.error?.message || resp.statusText}`);
+            }
+
+            // Patch local cache immediately
+            const rows = tabData[tabIdx];
+            const row = rows[originalRowIndex - 1];
+            if (row) {
+                while (row.length <= tab.crossColIndex) {
+                    row.push(['', '']);
+                }
+                row[tab.crossColIndex][0] = selectedDate;
+                saveTabCache(tabIdx);
             }
 
             log(`Successfully committed date ${selectedDate} for Invoice ${invoiceId} on ${tab.tabTitle}.`);
-
-            // Update in-memory data and localStorage cache
-            if (currentSheetData && currentSheetData[originalRowIndex - 1]) {
-                const row = currentSheetData[originalRowIndex - 1];
-                if (!row.values) row.values = [];
-                
-                while (row.values.length <= tab.crossColIndex) {
-                    row.values.push({});
-                }
-                
-                row.values[tab.crossColIndex] = {
-                    effectiveValue: { stringValue: selectedDate }
-                };
-
-                localStorage.setItem(tab.cacheKey, JSON.stringify(currentSheetData));
-                renderTable(currentSheetData);
-            }
-
+            closeCrossModal();
+            renderActiveTab();
         } catch (err) {
             log(`ERROR committing cross date: ${err.message}`);
             alert(`Failed to commit date: ${err.message}`);
-            dateInput.disabled = false;
-            commitBtn.disabled = false;
-            commitBtn.innerHTML = '<i class="fa-solid fa-truck-fast me-sm-1"></i><span class="d-none d-sm-inline">Cross</span>';
+        } finally {
+            crossConfirmBtn.disabled = false;
+            crossConfirmBtn.textContent = 'Confirm Date';
         }
-    }
+    });
 
+    // =========================================================================
     // Container Deletion / Clear Feature from CONTAINER sheet
-    async function deleteContainerRow(invoiceId) {
-        const spreadsheetId = spreadsheetIdInput.value;
-        const saJson = serviceAccountInput.value;
-        if (!spreadsheetId || !saJson) {
-            alert("Please provide Spreadsheet ID and Service Account JSON in Settings.");
+    // =========================================================================
+    async function deleteContainerRow(invoiceId, btnEl) {
+        const spreadsheetId = spreadsheetIdInput.value.trim();
+        if (!spreadsheetId || !serviceAccountInput.value.trim()) {
+            alert('Please provide Spreadsheet ID and Service Account JSON in Settings.');
             return;
         }
-
         if (!invoiceId || !invoiceId.trim()) {
-            alert("No Invoice ID found to delete container rows.");
+            alert('No Invoice ID found to delete container rows.');
             return;
         }
 
-        const confirmMsg = `Are you sure you want to delete all container records for Invoice "${invoiceId}" from the CONTAINER sheet?`;
-        if (!confirm(confirmMsg)) {
+        if (!confirm(`Are you sure you want to delete all container records for Invoice "${invoiceId}" from the CONTAINER sheet?`)) {
             return;
         }
 
         try {
-            log(`Locating container records for Invoice "${invoiceId}"...`);
-            const token = await getGoogleAccessToken(JSON.parse(saJson));
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            }
 
-            // 1. Fetch spreadsheet metadata to find sheetId of CONTAINER sheet
+            const sa = getServiceAccount();
+            log(`Locating container records for Invoice "${invoiceId}"...`);
+
             const metaUrl = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=sheets(properties(sheetId,title))`;
-            const metaResp = await fetch(metaUrl, {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
+            const metaResp = await authorizedFetch(metaUrl, {}, sa);
             if (!metaResp.ok) {
-                const error = await metaResp.json();
+                const error = await metaResp.json().catch(() => ({}));
                 throw new Error(`Failed to fetch sheet metadata: ${error.error?.message || metaResp.statusText}`);
             }
             const metaData = await metaResp.json();
@@ -813,13 +1945,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const containerSheetId = containerSheet.properties.sheetId;
 
-            // 2. Fetch CONTAINER!B:B to find matching row indices
             const valuesUrl = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values/CONTAINER!B:B`;
-            const valuesResp = await fetch(valuesUrl, {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
+            const valuesResp = await authorizedFetch(valuesUrl, {}, sa);
             if (!valuesResp.ok) {
-                const error = await valuesResp.json();
+                const error = await valuesResp.json().catch(() => ({}));
                 throw new Error(`Failed to fetch CONTAINER sheet rows: ${error.error?.message || valuesResp.statusText}`);
             }
             const valuesData = await valuesResp.json();
@@ -827,11 +1956,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const matchingIndices = [];
             const normalizedTarget = invoiceId.trim().toUpperCase();
-
             rows.forEach((row, idx) => {
-                const cellVal = (row[0] || '').toString().trim().toUpperCase();
+                const cellVal = String(row[0] ?? '').trim().toUpperCase();
                 if (cellVal === normalizedTarget) {
-                    matchingIndices.push(idx); // 0-based index
+                    matchingIndices.push(idx);
                 }
             });
 
@@ -841,12 +1969,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // Sort descending to prevent row index shifting during execution
             matchingIndices.sort((a, b) => b - a);
-
             log(`Found ${matchingIndices.length} row(s) for Invoice "${invoiceId}". Deleting from CONTAINER sheet...`);
 
-            // 3. Build deleteDimension batchUpdate requests
             const requests = matchingIndices.map(rowIdx => ({
                 deleteDimension: {
                     range: {
@@ -859,430 +1984,131 @@ document.addEventListener('DOMContentLoaded', () => {
             }));
 
             const batchUrl = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}:batchUpdate`;
-            const batchResp = await fetch(batchUrl, {
+            const batchResp = await authorizedFetch(batchUrl, {
                 method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json'
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ requests })
-            });
+            }, sa);
 
             if (!batchResp.ok) {
-                const error = await batchResp.json();
+                const error = await batchResp.json().catch(() => ({}));
                 throw new Error(`Batch delete failed: ${error.error?.message || batchResp.statusText}`);
             }
 
             log(`Successfully deleted ${matchingIndices.length} container row(s) for Invoice "${invoiceId}" from CONTAINER sheet.`);
             alert(`Successfully deleted ${matchingIndices.length} container row(s) for Invoice "${invoiceId}".`);
-
-            // Re-fetch sheets to update cache and view
-            await fetchAndRenderSheet(token, spreadsheetId);
+            await syncTab(currentTabIndex);
         } catch (err) {
             log(`ERROR deleting container rows: ${err.message}`);
             alert(`Error deleting container rows: ${err.message}`);
+        } finally {
+            if (btnEl) {
+                btnEl.disabled = false;
+                btnEl.innerHTML = '<i class="fa-solid fa-trash"></i>';
+            }
         }
     }
 
-    function renderTable(rowData) {
-        tableHeader.innerHTML = '';
-        tableBody.innerHTML = '';
+    // =========================================================================
+    // Keyboard Shortcuts (Desktop / External Keyboard Support)
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+        const key = e.key;
+        const lower = key.toLowerCase();
+        const mod = e.ctrlKey || e.metaKey;
 
-        const tab = TABS_CONFIG[currentTabIndex];
-
-        if (!rowData || rowData.length === 0) {
-            const tr = document.createElement('tr');
-            const td = document.createElement('td');
-            td.colSpan = 10;
-            td.className = 'text-center text-muted py-4';
-            td.innerHTML = `<i class="fa-solid fa-inbox me-2"></i>No data loaded for ${tab.tabTitle}. Click "Refresh Data" to load.`;
-            tr.appendChild(td);
-            tableBody.appendChild(tr);
-
-            if (redInvoiceAlertSection) redInvoiceAlertSection.classList.add('hidden');
-            if (greenInvoiceAlertSection) greenInvoiceAlertSection.classList.add('hidden');
+        if (key === 'F5') {
+            e.preventDefault();
+            syncTab(currentTabIndex);
             return;
         }
-
-        // Tag each row with its original spreadsheet row index (1-based)
-        rowData.forEach((row, idx) => {
-            row.originalRowIndex = idx + 1;
-        });
-
-        const searchTerm = searchInput.value.toLowerCase().trim();
-
-        // Get headers from first row
-        const headers = rowData[0].values ? rowData[0].values.map(v => (v.effectiveValue?.stringValue || '').toUpperCase().trim()) : [];
-        const targetCols = tab.targetCols;
-        const colMap = [];
-
-        targetCols.forEach(tc => {
-            let colIndex = -1;
-            if (headers && headers.length > 0) {
-                if (tc === "N.O") {
-                    colIndex = headers.findIndex(h => h === "N.O" || h === "NO" || h === "NO." || h.includes("N.O") || h.includes("NO."));
-                } else if (tc === "CLIENT") {
-                    colIndex = headers.findIndex(h => h === "CLIENT" || h === "CLIENT NAME" || h === "CUSTOMER");
-                    if (colIndex === -1) {
-                        colIndex = headers.findIndex(h => h.includes("CLIENT") && !h.includes("IFL"));
-                    }
-                } else if (tc === "IFL-CLIENT") {
-                    colIndex = headers.findIndex(h => h.includes("IFL-CLIENT") || h.includes("IFL CLIENT") || h.includes("IFL"));
-                } else if (tc === "INV DAT") {
-                    colIndex = headers.findIndex(h => h.includes("INV DAT") || h.includes("INV DATE") || h.includes("DATE"));
-                } else if (tc === "INV NO") {
-                    colIndex = headers.findIndex(h => h.includes("INV NO") || h.includes("INVOICE") || h.includes("INV"));
-                } else if (tc === "REF NO") {
-                    colIndex = headers.findIndex(h => h.includes("REF NO") || h.includes("REF"));
-                } else if (tc === "PALLET: GROSS / AMOUNT" || tc.includes("GROSS") || tc.includes("AMOUNT")) {
-                    colIndex = headers.findIndex(h => h.includes("GROSS") || h.includes("AMOUNT") || h.includes("PALLET"));
-                } else {
-                    colIndex = headers.findIndex(h => h.includes(tc));
-                }
-            }
-
-            // Fallback indices if headers did not match
-            if (colIndex === -1) {
-                if (tab.sheetName === 'LOCAL  SUPPLY') {
-                    if (tc === "N.O") colIndex = 0;
-                    else if (tc === "CLIENT") colIndex = 1;
-                    else if (tc === "INV NO") colIndex = 5;
-                    else if (tc === "REF NO") colIndex = 6;
-                    else if (tc === "INV DAT") colIndex = 8;
-                } else {
-                    if (tc === "CLIENT") colIndex = 1;
-                    else if (tc === "IFL-CLIENT") colIndex = 10;
-                    else if (tc === "INV NO") colIndex = 2;
-                    else if (tc === "REF NO") colIndex = 3;
-                    else if (tc === "INV DAT") colIndex = 5;
-                    else if (tc === "CONTAINER") colIndex = 8;
-                    else if (tc === "BILL") colIndex = 9;
-                    else if (tc === "PALLET: GROSS / AMOUNT" || tc.includes("GROSS") || tc.includes("AMOUNT")) colIndex = 12;
-                }
-            }
-
-            if (colIndex !== -1) {
-                colMap.push({ name: tc, index: colIndex });
-            }
-        });
-
-        // Display rows in descending order (reverse), but keep header at top
-        const dataRows = rowData.slice(1).reverse();
-
-        // Flagged Red & Green Invoices
-        const invCol = colMap.find(c => c.name === "INV NO") || { index: tab.sheetName === 'LOCAL  SUPPLY' ? 5 : 2 };
-        const clientCol = colMap.find(c => c.name === "CLIENT" || c.name === "CLIENT NAME" || c.name === "CUSTOMER");
-        let refNoColIdx = tab.refNoColIndex;
-        let crossColIdx = tab.crossColIndex;
-        if (headers && headers.length > 0) {
-            const dynRef = headers.findIndex(h => h === "REF NO" || h.includes("REF NO") || h === "REF");
-            if (dynRef !== -1) refNoColIdx = dynRef;
-            const dynCross = headers.findIndex(h => h === "CROSS BORDER" || h === "CROSS" || h.includes("CROSS") || h.includes("ACTUAL LOADING DATE"));
-            if (dynCross !== -1) crossColIdx = dynCross;
+        if (key === 'F1') {
+            e.preventDefault();
+            shortcutsModal.classList.toggle('hidden');
+            return;
         }
-
-        // Helper to safely extract string value from a cell index
-        const getRowCellStr = (row, idx) => {
-            if (!row.values || idx === undefined || idx < 0 || idx >= row.values.length) return '';
-            const cell = row.values[idx];
-            if (!cell || !cell.effectiveValue) return '';
-            const eff = cell.effectiveValue;
-            return (eff.stringValue || (eff.numberValue !== undefined ? String(eff.numberValue) : '')).trim();
-        };
-
-        // Filter out phantom/ghost rows (where CLIENT, INV NO, and REF NO are all empty, e.g. rows with only N.O)
-        const validDataRows = dataRows.filter(row => {
-            if (!row.values || row.values.length === 0) return false;
-            const clientVal = clientCol ? getRowCellStr(row, clientCol.index) : '';
-            const invVal = invCol ? getRowCellStr(row, invCol.index) : '';
-            const refVal = refNoColIdx !== undefined ? getRowCellStr(row, refNoColIdx) : '';
-            
-            // Skip header row if repeated
-            const lowerInv = invVal.toLowerCase();
-            if (lowerInv === "inv no" || lowerInv === "invoice no" || lowerInv === "invoice") return false;
-            
-            // A valid shipping record must have at least an Invoice No, Client Name, or Ref No
-            return Boolean(clientVal || invVal || refVal);
-        });
-
-        let redInvoices = [];
-        let greenInvoices = [];
-
-        validDataRows.forEach(row => {
-            const invoiceVal = invCol ? getRowCellStr(row, invCol.index) : '';
-
-            // Red alert on REF NO
-            if (row.values.length > refNoColIdx) {
-                const refCell = row.values[refNoColIdx];
-                const bg = refCell?.effectiveFormat?.backgroundColor;
-                if (isRedColor(bg) && invoiceVal) {
-                    redInvoices.push(invoiceVal);
-                }
-            }
-
-            // Green alert on Cross column (Auto-green if input date == today, or background is green)
-            if (row.values.length > crossColIdx) {
-                const crossCell = row.values[crossColIdx];
-                const bg = crossCell?.effectiveFormat?.backgroundColor;
-                const effVal = crossCell?.effectiveValue;
-                const rawVal = effVal ? (effVal.stringValue || (effVal.numberValue !== undefined ? effVal.numberValue : '')) : '';
-
-                const isCrossingToday = isSameDateAsToday(rawVal) || isGreenColor(bg);
-                if (isCrossingToday && invoiceVal) {
-                    greenInvoices.push(invoiceVal);
-                }
-            }
-        });
-
-        // Display or hide red invoice alert section
-        if (redInvoices.length > 0 && redInvoiceAlertSection && redInvoiceCount && redInvoiceBadges) {
-            redInvoiceCount.textContent = redInvoices.length;
-            redInvoiceAlertSection.classList.remove('hidden');
-            redInvoiceBadges.innerHTML = '';
-            const uniqueRedInvoices = [...new Set(redInvoices)];
-            uniqueRedInvoices.forEach(invNo => {
-                const badge = document.createElement('span');
-                badge.className = 'badge-clickable-red';
-                badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${invNo}`;
-                badge.addEventListener('click', () => {
-                    searchInput.value = invNo;
-                    searchInput.dispatchEvent(new Event('input'));
-                    const targetTable = document.querySelector('.table-container');
-                    if (targetTable) {
-                        targetTable.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }
-                });
-                redInvoiceBadges.appendChild(badge);
-            });
-        } else if (redInvoiceAlertSection) {
-            redInvoiceAlertSection.classList.add('hidden');
+        if (mod && lower === 'r') {
+            e.preventDefault();
+            if (e.shiftKey) syncBothTabs();
+            else syncTab(currentTabIndex);
+            return;
         }
-
-        // Display or hide green invoice alert section
-        if (greenInvoices.length > 0 && greenInvoiceAlertSection && greenInvoiceCount && greenInvoiceBadges) {
-            greenInvoiceCount.textContent = greenInvoices.length;
-            greenInvoiceAlertSection.classList.remove('hidden');
-            greenInvoiceBadges.innerHTML = '';
-            const uniqueGreenInvoices = [...new Set(greenInvoices)];
-            uniqueGreenInvoices.forEach(invNo => {
-                const badge = document.createElement('span');
-                badge.className = 'badge-clickable-green';
-                badge.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${invNo}`;
-                badge.addEventListener('click', () => {
-                    searchInput.value = invNo;
-                    searchInput.dispatchEvent(new Event('input'));
-                    const targetTable = document.querySelector('.table-container');
-                    if (targetTable) {
-                        targetTable.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }
-                });
-                greenInvoiceBadges.appendChild(badge);
-            });
-        } else if (greenInvoiceAlertSection) {
-            greenInvoiceAlertSection.classList.add('hidden');
+        if (mod && lower === 'o') {
+            e.preventDefault();
+            const opened = togglePanel(aiEntryCard, toggleAiEntryBtn);
+            if (opened && invoiceIdsInput) invoiceIdsInput.focus();
+            return;
         }
-
-        // Render Table Headers
-        colMap.forEach(col => {
-            const th = document.createElement('th');
-            th.textContent = col.name;
-            tableHeader.appendChild(th);
-        });
-
-        const actionTh = document.createElement('th');
-        actionTh.textContent = tab.actionColTitle;
-        actionTh.style.backgroundColor = '#34495e';
-        actionTh.style.color = 'white';
-        actionTh.style.textAlign = 'center';
-        actionTh.style.fontWeight = '600';
-        actionTh.style.padding = '15px 10px';
-        tableHeader.appendChild(actionTh);
-
-        // Apply search filter if active
-        let filteredDataRows = validDataRows.filter(row => {
-            if (!searchTerm) return true;
-            
-            return row.values.some(cell => {
-                const eff = cell?.effectiveValue;
-                let val = '';
-                if (eff) {
-                    if (eff.stringValue) val = eff.stringValue;
-                    else if (eff.numberValue !== undefined) val = eff.numberValue.toString();
-                    else if (eff.boolValue !== undefined) val = eff.boolValue.toString();
-                }
-                return val.toLowerCase().includes(searchTerm);
-            });
-        });
-
-        // Render Table Data Rows
-        filteredDataRows.forEach(row => {
-            if (!row.values) return;
-            const tr = document.createElement('tr');
-            
-            // Highlight unpassed shipments (REF NO not green)
-            let hasGreenRefNo = false;
-            if (row.values.length > refNoColIdx) {
-                const cell = row.values[refNoColIdx];
-                if (cell) {
-                    const bg = cell.effectiveFormat?.backgroundColor;
-                    if (isGreenColor(bg)) {
-                        hasGreenRefNo = true;
-                    }
-                }
+        if (mod && key === '1') {
+            e.preventDefault();
+            switchTab(0);
+            return;
+        }
+        if (mod && key === '2') {
+            e.preventDefault();
+            switchTab(1);
+            return;
+        }
+        if (mod && lower === 'f') {
+            e.preventDefault();
+            searchInput.focus();
+            searchInput.select();
+            return;
+        }
+        if (mod && lower === 'e') {
+            e.preventDefault();
+            setEditMode(!isEditMode);
+            return;
+        }
+        if (mod && lower === 'l') {
+            e.preventDefault();
+            togglePanel(logCard, toggleLogBtn);
+            return;
+        }
+        if (mod && key === ',') {
+            e.preventDefault();
+            togglePanel(settingsContainer, toggleSettingsBtn);
+            return;
+        }
+        if (key === 'Escape') {
+            if (!crossDateModal.classList.contains('hidden')) {
+                closeCrossModal();
+                return;
             }
-            if (!hasGreenRefNo) {
-                tr.classList.add('warning-row');
+            if (!shortcutsModal.classList.contains('hidden')) {
+                shortcutsModal.classList.add('hidden');
+                return;
             }
-
-            // Render columns in colMap
-            colMap.forEach(col => {
-                const cell = row.values && row.values.length > col.index ? row.values[col.index] : null;
-                const el = document.createElement('td');
-                el.setAttribute('data-label', col.name);
-
-                let val = '';
-                if (cell && cell.effectiveValue) {
-                    const eff = cell.effectiveValue;
-                    if (eff.stringValue) {
-                        val = eff.stringValue;
-                    } else if (eff.numberValue !== undefined) {
-                        const num = eff.numberValue;
-                        if (col.name === "INV DAT" || (num > 30000 && num < 60000)) {
-                            val = serialToFormattedDate(num);
-                        } else {
-                            val = num;
-                        }
-                    } else if (eff.boolValue !== undefined) {
-                        val = eff.boolValue;
-                    }
-                }
-                el.textContent = val;
-
-                // Background Color
-                let hasCustomBg = false;
-                if (cell && cell.effectiveFormat?.backgroundColor) {
-                    const bg = cell.effectiveFormat.backgroundColor;
-                    const r = Math.round((bg.red || 0) * 255);
-                    const g = Math.round((bg.green || 0) * 255);
-                    const b = Math.round((bg.blue || 0) * 255);
-                    if (r < 255 || g < 255 || b < 255) {
-                        hasCustomBg = true;
-                        el.style.backgroundColor = `rgb(${r},${g},${b})`;
-                        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
-                        if (brightness < 128) el.style.color = 'white';
-                    }
-                }
-
-                if (!val && !hasCustomBg) {
-                    el.classList.add('empty-cell');
-                }
-                tr.appendChild(el);
-            });
-
-            // Action Cell
-            const actionTd = document.createElement('td');
-            actionTd.className = 'action-cell';
-            actionTd.setAttribute('data-label', tab.actionColTitle);
-
-            let invoiceId = '';
-            if (invCol && row.values && row.values.length > invCol.index && row.values[invCol.index]) {
-                const invCell = row.values[invCol.index];
-                invoiceId = invCell.effectiveValue?.stringValue || (invCell.effectiveValue?.numberValue !== undefined ? String(invCell.effectiveValue.numberValue) : '');
+            if (document.activeElement === searchInput && searchInput.value) {
+                searchInput.value = '';
+                syncSearchClearBtn();
+                renderActiveTab();
+                return;
             }
-
-            const cellCross = row.values && row.values.length > crossColIdx ? row.values[crossColIdx] : null;
-            let existingDateVal = '';
-            if (cellCross && cellCross.effectiveValue) {
-                if (cellCross.effectiveValue.stringValue) {
-                    existingDateVal = cellCross.effectiveValue.stringValue;
-                } else if (cellCross.effectiveValue.numberValue !== undefined) {
-                    existingDateVal = serialToFormattedDate(cellCross.effectiveValue.numberValue);
-                } else if (cellCross.effectiveValue.boolValue !== undefined) {
-                    existingDateVal = String(cellCross.effectiveValue.boolValue);
-                }
+            if (!settingsContainer.classList.contains('hidden')) {
+                setPanelVisible(settingsContainer, toggleSettingsBtn, false);
+                return;
             }
-
-            const container = document.createElement('div');
-            container.className = 'd-flex align-items-center justify-content-end w-100 py-1 flex-wrap gap-1';
-
-            // Clear / Delete Container button (Available in Edit Mode for container-bearing sheets)
-            if (isEditMode && tab.allowContainerDelete && invoiceId) {
-                const deleteBtn = document.createElement('button');
-                deleteBtn.className = 'btn btn-xs btn-outline-danger py-1 px-2 me-1 btn-delete-container';
-                deleteBtn.title = `Delete container records for ${invoiceId}`;
-                deleteBtn.innerHTML = '<i class="fa-solid fa-trash me-1"></i>Clear';
-                deleteBtn.addEventListener('click', async (e) => {
-                    e.stopPropagation();
-                    deleteBtn.disabled = true;
-                    deleteBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i>';
-                    try {
-                        await deleteContainerRow(invoiceId);
-                    } finally {
-                        deleteBtn.disabled = false;
-                        deleteBtn.innerHTML = '<i class="fa-solid fa-trash me-1"></i>Clear';
-                    }
-                });
-                container.appendChild(deleteBtn);
+            if (!aiEntryCard.classList.contains('hidden')) {
+                setPanelVisible(aiEntryCard, toggleAiEntryBtn, false);
+                return;
             }
-
-            if (existingDateVal && existingDateVal.trim() !== '') {
-                const badge = document.createElement('span');
-                badge.className = 'badge bg-success-subtle text-success border border-success-subtle py-1.5 px-3';
-                badge.style.fontSize = '0.8rem';
-                badge.style.fontWeight = '600';
-                badge.innerHTML = `<i class="fa-solid fa-circle-check me-1"></i>${existingDateVal}`;
-                container.appendChild(badge);
-            } else {
-                const controls = document.createElement('div');
-                controls.className = 'd-flex align-items-center gap-2';
-
-                const dateInput = document.createElement('input');
-                dateInput.type = 'text';
-                dateInput.className = 'form-control form-control-sm border-date-input';
-                dateInput.style.width = '110px';
-                dateInput.style.padding = '4px 8px';
-                dateInput.style.fontSize = '0.85rem';
-                dateInput.style.backgroundColor = '#ffffff';
-
-                const commitBtn = document.createElement('button');
-                commitBtn.className = 'btn btn-xs btn-primary commit-date-btn py-1.5 px-3';
-                commitBtn.style.fontSize = '0.8rem';
-                commitBtn.style.whiteSpace = 'nowrap';
-                commitBtn.innerHTML = '<i class="fa-solid fa-truck-fast me-sm-1"></i><span class="d-none d-sm-inline">Cross</span>';
-                
-                commitBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const selectedDate = dateInput.value;
-                    if (!selectedDate) {
-                        alert("Please select a date first.");
-                        return;
-                    }
-                    
-                    const confirmMsg = `Are you sure you want to mark Invoice "${invoiceId}" as crossed on ${selectedDate}?`;
-                    if (!confirm(confirmMsg)) {
-                        return;
-                    }
-                    
-                    commitCrossBorderDate(tab, invoiceId, row.originalRowIndex, selectedDate, dateInput, commitBtn, actionTd);
-                });
-
-                controls.appendChild(dateInput);
-                controls.appendChild(commitBtn);
-                container.appendChild(controls);
-
-                flatpickr(dateInput, {
-                    dateFormat: "d-M-Y",
-                    defaultDate: new Date(),
-                    allowInput: true
-                });
+            if (!logCard.classList.contains('hidden')) {
+                setPanelVisible(logCard, toggleLogBtn, false);
+                return;
             }
+            if (activeDrawer[currentTabIndex] !== 0) {
+                setAlertDrawer(0);
+                return;
+            }
+            if (searchInput.value) {
+                searchInput.value = '';
+                syncSearchClearBtn();
+                renderActiveTab();
+            }
+        }
+    });
 
-            actionTd.appendChild(container);
-            tr.appendChild(actionTd);
-            tableBody.appendChild(tr);
-        });
-    }
-
-    // Call loadSettings on startup
+    // Initialize on startup
     loadSettings();
 });

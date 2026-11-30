@@ -20,6 +20,8 @@ add_executable(add_container WIN32
     main.cpp
     MainWindow.cpp
     MainWindow.h
+    UiComponents.cpp
+    UiComponents.h
     DatabaseManager.cpp
     DatabaseManager.h
     GeminiClient.cpp

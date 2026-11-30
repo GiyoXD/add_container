@@ -1,4 +1,5 @@
 #include <QApplication>
+#include <QFont>
 #include <QMessageBox>
 #include <QDir>
 #include <QFile>
@@ -31,6 +32,10 @@ int main(int argc, char *argv[]) {
     QCoreApplication::addLibraryPath(appDir);
 
     QApplication a(argc, argv);
+    a.setStyle("Fusion");
+    QFont defaultFont("Segoe UI", 9);
+    defaultFont.setStyleStrategy(QFont::PreferAntialias);
+    a.setFont(defaultFont);
 
     try {
         MainWindow w;

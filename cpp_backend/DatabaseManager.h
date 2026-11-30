@@ -19,6 +19,7 @@ public:
     // Cache fetched sheet data
     bool saveSheetCache(const QString& sheetName, const QList<QList<CellData>>& rows);
     bool saveSheetCache(const QList<QList<CellData>>& rows);
+    bool patchSheetCache(const QString& sheetName, const QList<int>& changedRows, const QList<QList<CellData>>& allRows, int newTotalRows);
     QList<QList<CellData>> loadSheetCache(const QString& sheetName = "2026");
 
 private:

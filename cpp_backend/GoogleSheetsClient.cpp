@@ -51,6 +51,30 @@ void GoogleSheetsClient::fetchSheetData(const QString& range) {
     fetchSheetData(sheetName, range);
 }
 
+void GoogleSheetsClient::fetchSheetValues(const QString& sheetName, const QString& range) {
+    m_pendingFetchSheetName = sheetName;
+    m_pendingFetchRange = range;
+    m_pendingAction = PendingAction::FetchValues;
+    if (m_accessToken.isEmpty()) {
+        emit statusUpdate("Authenticating with Google...");
+        requestAccessToken();
+    } else {
+        executePendingAction();
+    }
+}
+
+void GoogleSheetsClient::fetchRowColors(const QString& sheetName, const QStringList& ranges) {
+    m_pendingFetchSheetName = sheetName;
+    m_pendingColorRanges = ranges;
+    m_pendingAction = PendingAction::FetchRowColors;
+    if (m_accessToken.isEmpty()) {
+        emit statusUpdate("Authenticating with Google...");
+        requestAccessToken();
+    } else {
+        executePendingAction();
+    }
+}
+
 void GoogleSheetsClient::updateCell(const QString& range, const QString& value) {
     m_pendingUpdateRange = range;
     m_pendingUpdateValue = value;
@@ -233,11 +257,49 @@ void GoogleSheetsClient::executePendingAction() {
 
         QNetworkRequest request(url);
         request.setRawHeader("Authorization", "Bearer " + m_accessToken.toUtf8());
+        request.setAttribute(QNetworkRequest::Http2AllowedAttribute, true);
 
         QNetworkReply *fetchReply = m_networkManager->get(request);
         fetchReply->setProperty("sheetName", m_pendingFetchSheetName);
         fetchReply->setProperty("range", m_pendingFetchRange);
         connect(fetchReply, &QNetworkReply::finished, this, &GoogleSheetsClient::onFetchFinished);
+    } else if (m_pendingAction == PendingAction::FetchValues) {
+        QString encodedRange = QString::fromUtf8(QUrl::toPercentEncoding(m_pendingFetchRange));
+        QUrl url(QString("https://sheets.googleapis.com/v4/spreadsheets/%1/values/%2")
+                 .arg(m_spreadsheetId).arg(encodedRange));
+
+        QUrlQuery query;
+        query.addQueryItem("valueRenderOption", "UNFORMATTED_VALUE");
+        query.addQueryItem("dateTimeRenderOption", "SERIAL_NUMBER");
+        url.setQuery(query);
+
+        QNetworkRequest request(url);
+        request.setRawHeader("Authorization", "Bearer " + m_accessToken.toUtf8());
+        request.setAttribute(QNetworkRequest::Http2AllowedAttribute, true);
+
+        QNetworkReply *valuesReply = m_networkManager->get(request);
+        valuesReply->setProperty("sheetName", m_pendingFetchSheetName);
+        valuesReply->setProperty("range", m_pendingFetchRange);
+        connect(valuesReply, &QNetworkReply::finished, this, &GoogleSheetsClient::onValuesFetchFinished);
+    } else if (m_pendingAction == PendingAction::FetchRowColors) {
+        QUrl url(QString("https://sheets.googleapis.com/v4/spreadsheets/%1")
+                 .arg(m_spreadsheetId));
+
+        QUrlQuery query;
+        for (const QString& r : m_pendingColorRanges) {
+            query.addQueryItem("ranges", r);
+        }
+        query.addQueryItem("fields", "sheets(data(startRow,rowData(values(effectiveFormat(backgroundColor)))))");
+        url.setQuery(query);
+
+        QNetworkRequest request(url);
+        request.setRawHeader("Authorization", "Bearer " + m_accessToken.toUtf8());
+        request.setAttribute(QNetworkRequest::Http2AllowedAttribute, true);
+
+        QNetworkReply *colorReply = m_networkManager->get(request);
+        colorReply->setProperty("sheetName", m_pendingFetchSheetName);
+        colorReply->setProperty("ranges", m_pendingColorRanges);
+        connect(colorReply, &QNetworkReply::finished, this, &GoogleSheetsClient::onRowColorsFetchFinished);
     } else if (m_pendingAction == PendingAction::UpdateCell) {
         emit statusUpdate(QString("Updating cell %1 to %2...").arg(m_pendingUpdateRange).arg(m_pendingUpdateValue));
 
@@ -308,24 +370,30 @@ void GoogleSheetsClient::onFetchFinished() {
 
         QList<QList<CellData>> result;
         if (!sheets.isEmpty()) {
-            QJsonArray data = sheets[0].toObject()["data"].toArray();
+            const QJsonArray data = sheets[0].toObject()["data"].toArray();
             if (!data.isEmpty()) {
-                QJsonArray rowData = data[0].toObject()["rowData"].toArray();
+                const QJsonArray rowData = data[0].toObject()["rowData"].toArray();
+                result.reserve(rowData.size());
+                int lastNonEmptyRow = -1;
+
                 for (int i = 0; i < rowData.size(); ++i) {
-                    QJsonArray values = rowData[i].toObject()["values"].toArray();
+                    const QJsonArray values = rowData[i].toObject()["values"].toArray();
                     QList<CellData> row;
+                    row.reserve(values.size());
+                    bool rowHasData = false;
+
                     for (int j = 0; j < values.size(); ++j) {
-                        QJsonObject cellObj = values[j].toObject();
+                        const QJsonObject cellObj = values[j].toObject();
                         CellData cell;
                         
                         // Parse value
-                        QJsonObject effValue = cellObj["effectiveValue"].toObject();
+                        const QJsonObject effValue = cellObj["effectiveValue"].toObject();
                         if (effValue.contains("stringValue")) cell.value = effValue["stringValue"].toString();
                         else if (effValue.contains("numberValue")) cell.value = QString::number(effValue["numberValue"].toDouble());
                         else if (effValue.contains("boolValue")) cell.value = effValue["boolValue"].toBool() ? "TRUE" : "FALSE";
                         
                         // Parse background color
-                        QJsonObject bgColor = cellObj["effectiveFormat"].toObject()["backgroundColor"].toObject();
+                        const QJsonObject bgColor = cellObj["effectiveFormat"].toObject()["backgroundColor"].toObject();
                         if (!bgColor.isEmpty()) {
                             double r = bgColor["red"].toDouble(0.0);
                             double g = bgColor["green"].toDouble(0.0);
@@ -334,9 +402,21 @@ void GoogleSheetsClient::onFetchFinished() {
                         } else {
                             cell.bgColor = Qt::white;
                         }
-                        row.append(cell);
+
+                        if (!cell.value.isEmpty() || cell.bgColor != Qt::white) {
+                            rowHasData = true;
+                        }
+                        row.append(std::move(cell));
                     }
-                    result.append(row);
+                    result.append(std::move(row));
+                    if (rowHasData) {
+                        lastNonEmptyRow = i;
+                    }
+                }
+
+                // Trim trailing completely empty rows so downstream UI/cache don't process blank rows
+                if (lastNonEmptyRow + 1 < result.size()) {
+                    result.resize(lastNonEmptyRow + 1);
                 }
             }
         }
@@ -344,6 +424,122 @@ void GoogleSheetsClient::onFetchFinished() {
         emit statusUpdate(QString("Successfully fetched data for '%1' from Google Sheets.").arg(sheetName));
         emit dataFetched(sheetName, result);
         emit dataFetched(result);
+    }
+    reply->deleteLater();
+}
+
+void GoogleSheetsClient::onValuesFetchFinished() {
+    QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
+    if (!reply) return;
+
+    int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    if (reply->error() == QNetworkReply::AuthenticationRequiredError || httpStatus == 401) {
+        emit statusUpdate("Access token expired. Re-authenticating with Google...");
+        m_accessToken.clear();
+        m_pendingFetchSheetName = reply->property("sheetName").toString();
+        m_pendingFetchRange = reply->property("range").toString();
+        m_pendingAction = PendingAction::FetchValues;
+        reply->deleteLater();
+        requestAccessToken();
+        return;
+    }
+
+    QString sheetName = reply->property("sheetName").toString();
+    if (sheetName.isEmpty()) sheetName = "2026";
+
+    if (reply->error() != QNetworkReply::NoError) {
+        emit error("Fast values fetch failed: " + reply->errorString());
+    } else {
+        const QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
+        const QJsonArray values = doc.object()["values"].toArray();
+
+        QList<QStringList> result;
+        result.reserve(values.size());
+        int lastNonEmptyRow = -1;
+
+        for (int i = 0; i < values.size(); ++i) {
+            const QJsonArray rowArr = values[i].toArray();
+            QStringList row;
+            row.reserve(rowArr.size());
+            bool hasNonEmpty = false;
+
+            for (int j = 0; j < rowArr.size(); ++j) {
+                const QJsonValue val = rowArr[j];
+                QString s;
+                if (val.isString()) s = val.toString();
+                else if (val.isDouble()) s = QString::number(val.toDouble());
+                else if (val.isBool()) s = val.toBool() ? "TRUE" : "FALSE";
+
+                if (!s.isEmpty()) hasNonEmpty = true;
+                row.append(std::move(s));
+            }
+            result.append(std::move(row));
+            if (hasNonEmpty) lastNonEmptyRow = i;
+        }
+
+        if (lastNonEmptyRow + 1 < result.size()) {
+            result.resize(lastNonEmptyRow + 1);
+        }
+
+        emit valuesFetched(sheetName, result);
+    }
+    reply->deleteLater();
+}
+
+void GoogleSheetsClient::onRowColorsFetchFinished() {
+    QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
+    if (!reply) return;
+
+    int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    if (reply->error() == QNetworkReply::AuthenticationRequiredError || httpStatus == 401) {
+        emit statusUpdate("Access token expired. Re-authenticating with Google...");
+        m_accessToken.clear();
+        m_pendingFetchSheetName = reply->property("sheetName").toString();
+        m_pendingColorRanges = reply->property("ranges").toStringList();
+        m_pendingAction = PendingAction::FetchRowColors;
+        reply->deleteLater();
+        requestAccessToken();
+        return;
+    }
+
+    QString sheetName = reply->property("sheetName").toString();
+    if (sheetName.isEmpty()) sheetName = "2026";
+
+    if (reply->error() != QNetworkReply::NoError) {
+        emit error("Color delta fetch failed: " + reply->errorString());
+    } else {
+        const QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
+        const QJsonArray sheets = doc.object()["sheets"].toArray();
+
+        QMap<int, QList<QColor>> rowColors;
+        if (!sheets.isEmpty()) {
+            const QJsonArray dataBlocks = sheets[0].toObject()["data"].toArray();
+            for (int b = 0; b < dataBlocks.size(); ++b) {
+                const QJsonObject block = dataBlocks[b].toObject();
+                int startRow = block["startRow"].toInt(0);
+                const QJsonArray rowData = block["rowData"].toArray();
+
+                for (int i = 0; i < rowData.size(); ++i) {
+                    const QJsonArray values = rowData[i].toObject()["values"].toArray();
+                    QList<QColor> colors;
+                    colors.reserve(values.size());
+                    for (int j = 0; j < values.size(); ++j) {
+                        const QJsonObject bgColor = values[j].toObject()["effectiveFormat"].toObject()["backgroundColor"].toObject();
+                        if (!bgColor.isEmpty()) {
+                            double r = bgColor["red"].toDouble(0.0);
+                            double g = bgColor["green"].toDouble(0.0);
+                            double bl = bgColor["blue"].toDouble(0.0);
+                            colors.append(QColor::fromRgbF(r, g, bl));
+                        } else {
+                            colors.append(Qt::white);
+                        }
+                    }
+                    rowColors.insert(startRow + i, std::move(colors));
+                }
+            }
+        }
+
+        emit colorsFetched(sheetName, rowColors);
     }
     reply->deleteLater();
 }

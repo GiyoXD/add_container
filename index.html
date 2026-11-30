@@ -2,554 +2,1730 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Vision Logistics Data Entry</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://kjur.github.io/jsrsasign/jsrsasign-all-min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <style>
-        body { 
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); 
+        :root {
+            --canvas-bg: #f4f6fa;
+            --surface-bg: #ffffff;
+            --subtle-bg: #f8fafc;
+            --track-bg: #eef2f6;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --hover-bg: #f1f5f9;
+            --active-bg: #eff6ff;
+            --active-text: #2563eb;
+            --active-border: #93c5fd;
+            --header-bg: #f8fafc;
+            --header-text: #475569;
+            --input-bg: #ffffff;
+            --row-alt-bg: #fcfdfe;
+            --row-hover-bg: #f8fafc;
+            --row-border: #f1f5f9;
+
+            --drawer-red-bg: #fef2f2;
+            --drawer-red-border: #fecaca;
+            --drawer-red-text: #991b1b;
+
+            --drawer-amber-bg: #fffbeb;
+            --drawer-amber-border: #fde68a;
+            --drawer-amber-text: #92400e;
+
+            --drawer-green-bg: #ecfdf5;
+            --drawer-green-border: #a7f3d0;
+            --drawer-green-text: #065f46;
+
+            --kpi-slate-accent: #2563eb;
+            --kpi-slate-icon-bg: #eff6ff;
+            --kpi-slate-active-bg: #f8fafc;
+            --kpi-slate-active-border: #3b82f6;
+
+            --kpi-danger-accent: #dc2626;
+            --kpi-danger-icon-bg: #fef2f2;
+            --kpi-danger-active-bg: #fff5f5;
+            --kpi-danger-active-border: #ef4444;
+
+            --kpi-warning-accent: #d97706;
+            --kpi-warning-icon-bg: #fffbeb;
+            --kpi-warning-active-bg: #fffbeb;
+            --kpi-warning-active-border: #f59e0b;
+
+            --kpi-success-accent: #059669;
+            --kpi-success-icon-bg: #ecfdf5;
+            --kpi-success-active-bg: #f0fdf4;
+            --kpi-success-active-border: #10b981;
+
+            --kpi-muted-icon: #94a3b8;
+            --kpi-muted-bg: #f1f5f9;
+
+            --pill-red-bg: #fef2f2;
+            --pill-red-border: #fecaca;
+            --pill-red-text: #b91c1c;
+
+            --pill-green-bg: #ecfdf5;
+            --pill-green-border: #a7f3d0;
+            --pill-green-text: #047857;
+
+            --pill-amber-bg: #fffbeb;
+            --pill-amber-border: #fde68a;
+            --pill-amber-text: #b45309;
+
+            --pill-slate-bg: #f1f5f9;
+            --pill-slate-border: #e2e8f0;
+            --pill-slate-text: #334155;
+
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+            --shadow-modal: 0 20px 45px rgba(15, 23, 42, 0.22);
+        }
+
+        [data-theme="dark"] {
+            --canvas-bg: #0b1120;
+            --surface-bg: #111827;
+            --subtle-bg: #0f172a;
+            --track-bg: #0b1120;
+            --border: #1f2937;
+            --border-strong: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --hover-bg: #1e293b;
+            --active-bg: #172554;
+            --active-text: #60a5fa;
+            --active-border: #2563eb;
+            --header-bg: #0f172a;
+            --header-text: #94a3b8;
+            --input-bg: #0f172a;
+            --row-alt-bg: #0f172a;
+            --row-hover-bg: #1a2438;
+            --row-border: #1e293b;
+
+            --drawer-red-bg: #261217;
+            --drawer-red-border: #7f1d1d;
+            --drawer-red-text: #fca5a5;
+
+            --drawer-amber-bg: #261e0d;
+            --drawer-amber-border: #78350f;
+            --drawer-amber-text: #fcd34d;
+
+            --drawer-green-bg: #0d261d;
+            --drawer-green-border: #065f46;
+            --drawer-green-text: #6ee7b7;
+
+            --kpi-slate-accent: #60a5fa;
+            --kpi-slate-icon-bg: #172554;
+            --kpi-slate-active-bg: #172033;
+            --kpi-slate-active-border: #3b82f6;
+
+            --kpi-danger-accent: #f87171;
+            --kpi-danger-icon-bg: #3b171b;
+            --kpi-danger-active-bg: #2a1419;
+            --kpi-danger-active-border: #ef4444;
+
+            --kpi-warning-accent: #fbbf24;
+            --kpi-warning-icon-bg: #36270e;
+            --kpi-warning-active-bg: #281f0d;
+            --kpi-warning-active-border: #f59e0b;
+
+            --kpi-success-accent: #34d399;
+            --kpi-success-icon-bg: #0e2f24;
+            --kpi-success-active-bg: #0d261f;
+            --kpi-success-active-border: #10b981;
+
+            --kpi-muted-icon: #475569;
+            --kpi-muted-bg: #1e293b;
+
+            --pill-red-bg: #3f151b;
+            --pill-red-border: #7f1d1d;
+            --pill-red-text: #fca5a5;
+
+            --pill-green-bg: #0d3326;
+            --pill-green-border: #065f46;
+            --pill-green-text: #6ee7b7;
+
+            --pill-amber-bg: #38280d;
+            --pill-amber-border: #78350f;
+            --pill-amber-text: #fcd34d;
+
+            --pill-slate-bg: #1e293b;
+            --pill-slate-border: #334155;
+            --pill-slate-text: #cbd5e1;
+
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+            --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+            --shadow-modal: 0 20px 45px rgba(0, 0, 0, 0.65);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--canvas-bg);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.45;
             min-height: 100vh;
-            padding: 30px 20px; 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
-        .container {
-            max-width: 1200px;
+
+        body {
+            padding-top: calc(12px + env(safe-area-inset-top));
+            padding-bottom: calc(48px + env(safe-area-inset-bottom));
+            padding-left: calc(14px + env(safe-area-inset-left));
+            padding-right: calc(14px + env(safe-area-inset-right));
         }
-        .page-title {
-            font-weight: 700;
-            color: #2c3e50;
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
-            margin-bottom: 30px;
+
+        .hidden {
+            display: none !important;
         }
-        .card, .settings-section, .table-container {
-            background: #fff;
+
+        .app-shell {
+            max-width: 1360px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* =====================================================================
+           Top Navigation Header Bar
+           ===================================================================== */
+        .header-bar {
+            background-color: var(--surface-bg);
+            border: 1px solid var(--border);
             border-radius: 12px;
-            border: none;
-            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
-            margin-bottom: 25px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow-sm);
         }
-        .card:hover {
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
         }
-        .card-header {
-            background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
-            color: white !important;
-            font-weight: 600;
-            border-radius: 12px 12px 0 0 !important;
-            border-bottom: none;
-            padding: 15px 20px;
+
+        .brand-logo {
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
+            display: block;
         }
-        .settings-section { 
-            padding: 25px; 
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
         }
-        .settings-header {
-            color: #34495e;
-            font-weight: 600;
-            border-bottom: 2px solid #ecf0f1;
-            padding-bottom: 10px;
-            margin-bottom: 20px;
+
+        .app-title {
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
         }
-        .btn {
-            border-radius: 8px;
+
+        .app-subtitle {
+            font-size: 0.72rem;
+            color: var(--text-muted);
             font-weight: 500;
-            padding: 10px 20px;
-            transition: all 0.3s;
         }
-        .btn-success {
-            background: linear-gradient(to right, #11998e 0%, #38ef7d 100%);
-            border: none;
+
+        .segmented-track {
+            background-color: var(--track-bg);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
         }
-        .btn-success:hover {
-            background: linear-gradient(to right, #0f897e 0%, #32d970 100%);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4);
-        }
-        .btn-outline-info {
-            border-width: 2px;
-        }
-        .log-container { 
-            height: 250px; 
-            overflow-y: auto; 
-            background: #1e1e1e; 
-            color: #4af626; 
-            font-family: 'Consolas', monospace; 
-            padding: 15px; 
-            border-radius: 8px; 
-            font-size: 0.9rem;
-            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
-        }
-        .hidden { display: none !important; }
-        
-        /* Tab Navigation Styling */
-        .nav-pills .nav-link {
-            color: #495057;
+
+        .seg-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+            border-radius: 7px;
+            padding: 6px 14px;
             font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .seg-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .seg-btn.active {
+            background-color: var(--surface-bg);
+            color: var(--active-text);
+            border-color: var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-spacer {
+            flex: 1 1 auto;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* =====================================================================
+           Buttons & Inputs
+           ===================================================================== */
+        .btn {
+            background-color: var(--surface-bg);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
             border-radius: 8px;
-            padding: 9px 22px;
-            border: 1px solid #dee2e6;
-            background-color: #f8f9fa;
-            transition: all 0.25s ease;
+            padding: 6px 12px;
+            font-weight: 600;
+            font-size: 0.82rem;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-        }
-        .nav-pills .nav-link:hover {
-            background-color: #e9ecef;
-            color: #212529;
-            transform: translateY(-1px);
-        }
-        .nav-pills .nav-link.active {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            color: white !important;
-            border-color: transparent;
-            box-shadow: 0 4px 12px rgba(0, 242, 254, 0.35);
+            justify-content: center;
+            gap: 6px;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+            white-space: nowrap;
+            line-height: 1.25;
+            min-height: 34px;
         }
 
-        /* Table Styling */
-        .table-container { padding: 25px; }
-        #resultsTable { margin-bottom: 0; }
-        #resultsTable th {
-            white-space: nowrap;
-            background-color: #34495e !important;
-            color: white !important;
-            vertical-align: middle;
-            text-align: center;
-            padding: 15px 10px;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-            border-bottom: 3px solid #2c3e50;
+        .btn:hover:not(:disabled) {
+            background-color: var(--hover-bg);
+            border-color: var(--text-muted);
+            color: var(--text-primary);
         }
-        #resultsTable td {
-            vertical-align: middle;
-            padding: 12px 10px;
-            border-bottom: 1px solid #f0f0f0;
+
+        .btn:active:not(:disabled) {
+            transform: translateY(1px);
         }
-        .table-responsive {
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-icon {
+            width: 34px;
+            padding: 6px;
+        }
+
+        .btn-active {
+            background-color: var(--active-bg) !important;
+            color: var(--active-text) !important;
+            border-color: var(--active-border) !important;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #1d4ed8;
+            border-color: #1d4ed8;
+            color: #ffffff;
+        }
+
+        .btn-success {
+            background-color: #10b981;
+            color: #ffffff;
+            border-color: #10b981;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background-color: #059669;
+            border-color: #059669;
+            color: #ffffff;
+        }
+
+        .btn-warning {
+            background-color: #f59e0b;
+            color: #ffffff;
+            border-color: #d97706;
+        }
+
+        .btn-warning:hover:not(:disabled) {
+            background-color: #d97706;
+            border-color: #b45309;
+            color: #ffffff;
+        }
+
+        .btn-danger {
+            background-color: #ef4444;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background-color: #dc2626;
+            color: #ffffff;
+        }
+
+        .btn-subtle {
+            background-color: var(--subtle-bg);
+            border-color: var(--border);
+            padding: 4px 10px;
+            font-size: 0.78rem;
+            min-height: 28px;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
             border-radius: 8px;
+            padding: 7px 11px;
+            font-size: 0.86rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        .form-input::placeholder, .form-textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        /* =====================================================================
+           Collapsible Cards (Settings, AI Entry, Activity Console)
+           ===================================================================== */
+        .card-panel {
+            background-color: var(--surface-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .settings-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ai-entry-grid {
+            display: grid;
+            grid-template-columns: 2fr 2fr 1fr;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .drop-zone {
+            border: 1.5px dashed var(--border-strong);
+            background-color: var(--subtle-bg);
+            border-radius: 8px;
+            padding: 8px 12px;
+            min-height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .drop-zone:hover, .drop-zone.drag-over {
+            border-color: #3b82f6;
+            background-color: var(--active-bg);
+        }
+
+        .drop-zone-preview {
+            max-height: 34px;
+            border-radius: 4px;
+            object-fit: contain;
+        }
+
+        .ai-url-row {
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-url-link {
+            margin-left: auto;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .ai-url-link:hover {
+            color: var(--active-text);
+        }
+
+        .log-console {
+            background-color: #090e1a;
+            color: #34d399;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            font-family: "Consolas", "Cascadia Mono", "Courier New", monospace;
+            font-size: 0.8rem;
+            padding: 10px 12px;
+            height: 150px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* =====================================================================
+           4-Card KPI Summary Strip
+           ===================================================================== */
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .kpi-card {
+            background-color: var(--surface-bg);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+            user-select: none;
+            min-height: 76px;
+        }
+
+        .kpi-card:active {
+            transform: scale(0.99);
+        }
+
+        .kpi-icon-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+
+        .kpi-content {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .kpi-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .kpi-title {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .kpi-chevron {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .kpi-val-row {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .kpi-value {
+            font-size: 1.38rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.1;
+        }
+
+        .kpi-subtitle {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* KPI Accent Variants */
+        .kpi-slate .kpi-icon-badge {
+            background-color: var(--kpi-slate-icon-bg);
+            color: var(--kpi-slate-accent);
+        }
+        .kpi-slate:hover {
+            border-color: var(--kpi-slate-accent);
+        }
+        .kpi-slate.kpi-active {
+            background-color: var(--kpi-slate-active-bg);
+            border-color: var(--kpi-slate-active-border);
+        }
+
+        .kpi-danger .kpi-icon-badge {
+            background-color: var(--kpi-danger-icon-bg);
+            color: var(--kpi-danger-accent);
+        }
+        .kpi-danger:hover {
+            border-color: var(--kpi-danger-accent);
+        }
+        .kpi-danger.kpi-active {
+            background-color: var(--kpi-danger-active-bg);
+            border-color: var(--kpi-danger-active-border);
+        }
+        .kpi-danger.kpi-active .kpi-chevron {
+            color: var(--kpi-danger-accent);
+        }
+
+        .kpi-warning .kpi-icon-badge {
+            background-color: var(--kpi-warning-icon-bg);
+            color: var(--kpi-warning-accent);
+        }
+        .kpi-warning:hover {
+            border-color: var(--kpi-warning-accent);
+        }
+        .kpi-warning.kpi-active {
+            background-color: var(--kpi-warning-active-bg);
+            border-color: var(--kpi-warning-active-border);
+        }
+        .kpi-warning.kpi-active .kpi-chevron {
+            color: var(--kpi-warning-accent);
+        }
+
+        .kpi-success .kpi-icon-badge {
+            background-color: var(--kpi-success-icon-bg);
+            color: var(--kpi-success-accent);
+        }
+        .kpi-success:hover {
+            border-color: var(--kpi-success-accent);
+        }
+        .kpi-success.kpi-active {
+            background-color: var(--kpi-success-active-bg);
+            border-color: var(--kpi-success-active-border);
+        }
+        .kpi-success.kpi-active .kpi-chevron {
+            color: var(--kpi-success-accent);
+        }
+
+        .kpi-muted .kpi-icon-badge {
+            background-color: var(--kpi-muted-bg);
+            color: var(--kpi-muted-icon);
+        }
+        .kpi-muted .kpi-value {
+            color: var(--kpi-muted-icon);
+        }
+
+        /* =====================================================================
+           3 Collapsible Alert Drawers
+           ===================================================================== */
+        .alert-drawer {
+            border-radius: 10px;
+            padding: 10px 14px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .alert-drawer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .alert-drawer-label {
+            font-weight: 600;
+            font-size: 0.84rem;
+        }
+
+        .alert-drawer-red {
+            background-color: var(--drawer-red-bg);
+            border: 1px solid var(--drawer-red-border);
+        }
+        .alert-drawer-red .alert-drawer-label {
+            color: var(--drawer-red-text);
+        }
+
+        .alert-drawer-amber {
+            background-color: var(--drawer-amber-bg);
+            border: 1px solid var(--drawer-amber-border);
+        }
+        .alert-drawer-amber .alert-drawer-label {
+            color: var(--drawer-amber-text);
+        }
+
+        .alert-drawer-green {
+            background-color: var(--drawer-green-bg);
+            border: 1px solid var(--drawer-green-border);
+        }
+        .alert-drawer-green .alert-drawer-label {
+            color: var(--drawer-green-text);
+        }
+
+        .badges-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .badge-pill-red,
+        .badge-pill-amber,
+        .badge-pill-green {
+            border-radius: 12px;
+            padding: 4px 11px;
+            font-weight: 600;
+            font-size: 0.79rem;
+            color: #ffffff;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .badge-pill-red {
+            background-color: #ef4444;
+            border: 1px solid #dc2626;
+        }
+        .badge-pill-red:hover {
+            background-color: #dc2626;
+        }
+
+        .badge-pill-amber {
+            background-color: #f59e0b;
+            border: 1px solid #d97706;
+        }
+        .badge-pill-amber:hover {
+            background-color: #d97706;
+        }
+
+        .badge-pill-green {
+            background-color: #10b981;
+            border: 1px solid #059669;
+        }
+        .badge-pill-green:hover {
+            background-color: #059669;
+        }
+
+        /* =====================================================================
+           Elevated Table Card
+           ===================================================================== */
+        .table-card {
+            background-color: var(--surface-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .table-toolbar {
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1 1 240px;
+            min-width: 180px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            pointer-events: none;
+        }
+
+        .search-input {
+            padding-left: 32px;
+            padding-right: 30px;
+            min-height: 36px;
+        }
+
+        .clear-search-btn {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 6px;
+            font-size: 0.9rem;
+            line-height: 1;
+        }
+
+        .clear-search-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .row-count-pill {
+            background-color: var(--subtle-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 5px 12px;
+            font-size: 0.79rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .sync-btn {
+            min-height: 36px;
+            padding: 6px 14px;
+        }
+
+        .table-responsive {
+            width: 100%;
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
-            border: 1px solid #ecf0f1;
+            border-top: 1px solid var(--border);
+        }
+
+        #resultsTable {
             width: 100%;
-        }
-        .form-control {
-            border-radius: 8px;
-            padding: 10px 15px;
-            border: 1px solid #ced4da;
-        }
-        .form-control:focus {
-            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.25);
-            border-color: #4facfe;
-        }
-        .border-dashed { border-style: dashed !important; border-color: #adb5bd !important; }
-        .drop-zone:hover { border-color: #4facfe !important; background-color: #f1f8ff !important; }
-        /* Warning row (active/non-exported shipments) */
-        tr.warning-row {
-            background-color: #fff9e6 !important;
-        }
-        
-        /* Cross Border Column styling */
-        .border-date-input {
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            padding: 4px 8px;
-            font-size: 0.85rem;
-            outline: none;
-            transition: all 0.2s ease;
-        }
-        .border-date-input:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
-        }
-        .commit-date-btn {
-            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%) !important;
-            color: white !important;
-            border: none !important;
-            border-radius: 6px !important;
-            font-weight: 600 !important;
-            box-shadow: 0 2px 4px rgba(29, 78, 216, 0.15) !important;
-            transition: all 0.2s ease !important;
-        }
-        .commit-date-btn:hover {
-            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%) !important;
-            transform: translateY(-1px);
-        }
-        .commit-date-btn:active {
-            transform: translateY(0);
+            border-collapse: collapse;
+            margin: 0;
         }
 
-        .btn-delete-container {
-            border-radius: 6px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            transition: all 0.2s ease;
-        }
-        .btn-delete-container:hover {
-            background-color: #dc3545;
-            color: white;
-            transform: translateY(-1px);
-        }
-        
-        /* Desktop styling for action cell */
-        @media (min-width: 769px) {
-            #resultsTable td.action-cell {
-                text-align: center !important;
-            }
-            #resultsTable td.action-cell > div {
-                justify-content: center !important;
-            }
-        }
-        
-        /* Flagged Red Invoice Badges */
-        .badge-clickable-red {
-            background-color: #fff5f5;
-            color: #dc3545;
-            border: 1px solid #f5c2c7;
-            border-radius: 20px;
-            padding: 6px 12px;
-            font-size: 0.85rem;
-            font-weight: 600;
+        #resultsTable thead th {
+            background-color: var(--header-bg);
+            color: var(--header-text);
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 700;
+            font-size: 0.76rem;
+            text-align: left;
+            white-space: nowrap;
+            user-select: none;
             cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 2px 4px rgba(220, 53, 69, 0.05);
+            transition: background-color 0.12s ease, color 0.12s ease;
+        }
+
+        #resultsTable thead th:hover {
+            background-color: var(--hover-bg);
+            color: var(--text-primary);
+        }
+
+        #resultsTable thead th.col-right {
+            text-align: right;
+        }
+
+        #resultsTable thead th.col-action {
+            cursor: default;
+        }
+
+        .sort-indicator {
+            margin-left: 5px;
+            font-size: 0.7rem;
+            color: var(--active-text);
+        }
+
+        #resultsTable tbody tr {
+            background-color: var(--surface-bg);
+            border-bottom: 1px solid var(--row-border);
+            transition: background-color 0.1s ease;
+        }
+
+        #resultsTable tbody tr:nth-child(even) {
+            background-color: var(--row-alt-bg);
+        }
+
+        #resultsTable tbody tr:hover {
+            background-color: var(--row-hover-bg);
+        }
+
+        #resultsTable tbody td {
+            padding: 9px 12px;
+            color: var(--text-secondary);
+            font-size: 0.84rem;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        #resultsTable tbody td.cell-client {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        #resultsTable tbody td.cell-emphasis {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        #resultsTable tbody td.cell-muted {
+            color: var(--text-muted);
+        }
+
+        #resultsTable tbody td.cell-right {
+            text-align: right;
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Status Pills */
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 12px;
+            padding: 3px 10px;
+            font-size: 0.79rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            line-height: 1.3;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .status-pill-red {
+            background-color: var(--pill-red-bg);
+            border-color: var(--pill-red-border);
+            color: var(--pill-red-text);
+        }
+        .status-pill-red .status-dot { background-color: #ef4444; }
+
+        .status-pill-green {
+            background-color: var(--pill-green-bg);
+            border-color: var(--pill-green-border);
+            color: var(--pill-green-text);
+        }
+        .status-pill-green .status-dot { background-color: #10b981; }
+
+        .status-pill-amber {
+            background-color: var(--pill-amber-bg);
+            border-color: var(--pill-amber-border);
+            color: var(--pill-amber-text);
+        }
+        .status-pill-amber .status-dot { background-color: #f59e0b; }
+
+        .status-pill-slate {
+            background-color: var(--pill-slate-bg);
+            border-color: var(--pill-slate-border);
+            color: var(--pill-slate-text);
+        }
+        .status-pill-slate .status-dot { background-color: #64748b; }
+
+        /* Action Cell Buttons */
+        .action-btn-group {
             display: inline-flex;
             align-items: center;
             gap: 6px;
         }
-        .badge-clickable-red:hover {
-            background-color: #dc3545;
+
+        .btn-cell-cross {
+            background-color: #2563eb;
             color: #ffffff;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(220, 53, 69, 0.2);
-            border-color: #dc3545;
-        }
-        .badge-clickable-red:active {
-            transform: translateY(0);
-        }
-        
-        /* Flagged Green Invoice Badges */
-        .badge-clickable-green {
-            background-color: #f4faf6;
-            color: #28a745;
-            border: 1px solid #c3e6cb;
-            border-radius: 20px;
-            padding: 6px 12px;
-            font-size: 0.85rem;
+            border: none;
+            border-radius: 6px;
+            padding: 5px 12px;
             font-weight: 600;
+            font-size: 0.79rem;
             cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 2px 4px rgba(40, 167, 69, 0.05);
+            min-height: 28px;
+        }
+        .btn-cell-cross:hover { background-color: #1d4ed8; }
+
+        .btn-cell-revise {
+            background-color: #f59e0b;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-weight: 600;
+            font-size: 0.78rem;
+            cursor: pointer;
+            min-height: 28px;
+            max-width: 154px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .btn-cell-revise:hover { background-color: #d97706; }
+
+        .btn-cell-clear {
+            background-color: #ef4444;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            width: 30px;
+            height: 28px;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.78rem;
         }
-        .badge-clickable-green:hover {
-            background-color: #28a745;
-            color: #ffffff;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.2);
-            border-color: #28a745;
-        }
-        .badge-clickable-green:active {
-            transform: translateY(0);
+        .btn-cell-clear:hover { background-color: #dc2626; }
+
+        .empty-table-cell {
+            text-align: center !important;
+            color: var(--text-muted) !important;
+            padding: 36px 16px !important;
+            white-space: normal !important;
         }
 
-        /* Mobile Responsiveness */
-        @media (max-width: 768px) {
-            body { padding: 10px 5px; }
-            .container { padding: 0 10px; }
-            .card, .settings-section, .table-container {
-                border-radius: 8px;
-                padding: 15px;
-                margin-bottom: 15px;
-                box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        /* =====================================================================
+           Modals (Cross Date Picker & Shortcuts)
+           ===================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(2, 6, 23, 0.58);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 2000;
+        }
+
+        .modal-card {
+            background-color: var(--surface-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+            box-shadow: var(--shadow-modal);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-icon-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background-color: var(--active-bg);
+            color: var(--active-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .modal-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .modal-subtitle {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .quick-date-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .modal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .shortcuts-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+
+        .shortcuts-table td {
+            padding: 6px 4px;
+            border-bottom: 1px solid var(--row-border);
+            color: var(--text-secondary);
+        }
+
+        .shortcuts-table td:first-child {
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+            width: 42%;
+        }
+
+        /* =====================================================================
+           Bottom Status Bar
+           ===================================================================== */
+        .status-bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--surface-bg);
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            padding: 6px calc(16px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            z-index: 1000;
+        }
+
+        .status-message {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1 1 auto;
+        }
+
+        .shortcut-hint {
+            white-space: nowrap;
+            flex-shrink: 0;
+            opacity: 0.85;
+        }
+
+        /* =====================================================================
+           Dark Mode Flatpickr Theme
+           ===================================================================== */
+        [data-theme="dark"] .flatpickr-calendar {
+            background: #111827;
+            border: 1px solid #334155;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+            color: #f8fafc;
+        }
+        [data-theme="dark"] .flatpickr-months .flatpickr-month,
+        [data-theme="dark"] .flatpickr-current-month .flatpickr-monthDropdown-months,
+        [data-theme="dark"] .flatpickr-weekdays,
+        [data-theme="dark"] span.flatpickr-weekday {
+            background: #111827;
+            color: #cbd5e1;
+        }
+        [data-theme="dark"] .flatpickr-months .flatpickr-prev-month,
+        [data-theme="dark"] .flatpickr-months .flatpickr-next-month {
+            color: #cbd5e1;
+            fill: #cbd5e1;
+        }
+        [data-theme="dark"] .flatpickr-day {
+            color: #e2e8f0;
+        }
+        [data-theme="dark"] .flatpickr-day:hover,
+        [data-theme="dark"] .flatpickr-day:focus {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        [data-theme="dark"] .flatpickr-day.selected {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+        [data-theme="dark"] .flatpickr-day.today {
+            border-color: #60a5fa;
+        }
+        [data-theme="dark"] .flatpickr-day.prevMonthDay,
+        [data-theme="dark"] .flatpickr-day.nextMonthDay {
+            color: #475569;
+        }
+
+        /* =====================================================================
+           Mobile & Android Tablet Responsiveness
+           ===================================================================== */
+        @media (max-width: 960px) {
+            .settings-grid,
+            .ai-entry-grid {
+                grid-template-columns: 1fr;
             }
-            .card-header {
-                padding: 12px 15px;
-                border-radius: 8px 8px 0 0 !important;
+            .kpi-strip {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
             }
-            .page-title {
-                font-size: 1.5rem;
-                margin-bottom: 20px;
-            }
-            
-            /* Responsive Table Card Layout */
-            .table-responsive {
-                border: none;
-                box-shadow: none;
-            }
-            #resultsTable, #resultsTable thead, #resultsTable tbody, #resultsTable th, #resultsTable td, #resultsTable tr { 
-                display: block; 
-            }
-            #resultsTable thead { 
+            .shortcut-hint {
                 display: none;
             }
-            #resultsTable tr { 
-                border: 1px solid #e2e8f0;
-                border-radius: 8px;
-                margin-bottom: 12px;
-                padding: 6px 12px;
-                background-color: #ffffff;
-                box-shadow: 0 2px 6px rgba(0,0,0,0.02);
-            }
-            #resultsTable tr:hover {
-                background-color: #fafbfc;
-            }
-            #resultsTable td { 
-                border: none;
-                border-bottom: 1px solid #f1f5f9; 
-                position: relative;
-                padding-left: 45% !important; 
-                text-align: right !important;
-                font-size: 0.85rem;
-                padding-top: 5px;
-                padding-bottom: 5px;
-                min-height: 30px;
-                word-break: break-word;
-            }
-            #resultsTable td.empty-cell {
-                display: none !important;
-            }
-            #resultsTable td.action-cell {
-                padding-left: 10px !important;
-                padding-right: 10px !important;
-                text-align: left !important;
-                width: 100% !important;
-            }
-            #resultsTable td.action-cell::before {
-                display: none !important;
-            }
-            #resultsTable tr.warning-row {
-                background-color: #fffcf4 !important;
-                border-left: 5px solid #ffb000 !important;
-            }
-            #resultsTable td:last-child {
-                border-bottom: 0;
-            }
-            #resultsTable td::before { 
-                content: attr(data-label);
-                position: absolute;
-                top: 5px;
-                left: 10px;
-                width: 40%; 
-                text-align: left;
-                font-weight: 700;
-                color: #64748b;
-                font-size: 0.75rem;
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-left: calc(10px + env(safe-area-inset-left));
+                padding-right: calc(10px + env(safe-area-inset-right));
             }
 
-            .d-flex.gap-2 input, .d-flex.gap-2 button {
+            .header-bar {
+                padding: 10px 12px;
+                gap: 8px;
+            }
+
+            .header-spacer {
+                display: none;
+            }
+
+            .segmented-track {
+                order: 3;
+                width: 100%;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .seg-btn {
+                justify-content: center;
+                padding: 7px 8px;
+                font-size: 0.82rem;
+            }
+
+            .header-actions {
+                order: 2;
+                margin-left: auto;
+                gap: 5px;
+            }
+
+            .header-actions .btn-label {
+                display: none;
+            }
+
+            .header-actions .btn {
+                padding: 6px 9px;
+            }
+
+            .kpi-card {
+                padding: 9px 10px;
+                gap: 9px;
+                min-height: 66px;
+            }
+
+            .kpi-icon-badge {
+                width: 32px;
+                height: 32px;
                 font-size: 0.9rem;
             }
-            .drop-zone {
-                padding: 15px !important;
+
+            .kpi-value {
+                font-size: 1.15rem;
             }
-            
-            /* Stack Nav Pills & Controls on mobile */
-            .nav-pills {
-                display: flex;
-                width: 100%;
+
+            .kpi-subtitle {
+                font-size: 0.68rem;
             }
-            .nav-pills .nav-item {
-                flex: 1;
+
+            .table-toolbar {
+                padding: 10px 12px;
+                gap: 8px;
             }
-            .nav-pills .nav-link {
-                width: 100%;
-                justify-content: center;
-                padding: 8px 10px;
-                font-size: 0.85rem;
+
+            .search-box {
+                flex: 1 1 100%;
             }
-            .table-controls {
-                flex-direction: column;
-                align-items: stretch !important;
-                gap: 12px;
+
+            .row-count-pill {
+                flex: 0 0 auto;
             }
-            .table-controls h4 {
-                border-right: none !important;
-                border-inline-end: none !important;
-                border-bottom: 1px solid #dee2e6;
-                padding-bottom: 10px;
-                width: 100%;
+
+            .sync-btn {
+                flex: 1 1 auto;
             }
-            .table-controls .d-flex {
-                width: 100%;
-                flex-wrap: wrap;
+
+            /* Mobile Card-Table Layout */
+            .table-responsive {
+                border-top: none;
+                padding: 0 10px 10px;
             }
-            #searchInput {
-                width: 100% !important;
+
+            #resultsTable,
+            #resultsTable thead,
+            #resultsTable tbody,
+            #resultsTable th,
+            #resultsTable td,
+            #resultsTable tr {
+                display: block;
+            }
+
+            #resultsTable thead {
+                display: none;
+            }
+
+            #resultsTable tbody tr {
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                margin-bottom: 10px;
+                padding: 6px 12px;
+                background-color: var(--surface-bg) !important;
+                box-shadow: var(--shadow-sm);
+            }
+
+            #resultsTable tbody tr.mobile-unpassed-row {
+                border-left: 4px solid #f59e0b;
+            }
+
+            #resultsTable tbody td {
+                border: none;
+                border-bottom: 1px solid var(--row-border);
+                position: relative;
+                padding: 6px 0 6px 42% !important;
+                text-align: right !important;
+                white-space: normal;
+                word-break: break-word;
+                min-height: 30px;
+                font-size: 0.83rem;
+            }
+
+            #resultsTable tbody td:last-child {
+                border-bottom: none;
+            }
+
+            #resultsTable tbody td.empty-cell {
+                display: none !important;
+            }
+
+            #resultsTable tbody td::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 0;
+                top: 6px;
+                width: 40%;
+                text-align: left;
+                font-weight: 700;
+                font-size: 0.72rem;
+                color: var(--text-muted);
+                text-transform: uppercase;
+                letter-spacing: 0.03em;
+            }
+
+            #resultsTable tbody td.action-cell {
+                padding: 8px 0 4px !important;
+                text-align: right !important;
+            }
+
+            #resultsTable tbody td.action-cell::before {
+                top: 12px;
+            }
+
+            #resultsTable tbody td.empty-table-cell {
+                padding: 24px 10px !important;
+                text-align: center !important;
+            }
+            #resultsTable tbody td.empty-table-cell::before {
+                display: none;
             }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1 class="text-center page-title"><i class="fa-solid fa-ship me-2 text-primary"></i>Vision Logistics Data Entry</h1>
+    <div class="app-shell">
+        <!-- =================================================================
+             Top Navigation Bar
+             ================================================================= -->
+        <header id="headerBar" class="header-bar">
+            <div class="brand-group">
+                <svg class="brand-logo" viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#2563eb"/>
+                            <stop offset="100%" stop-color="#4f46e5"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="0.5" y="0.5" width="33" height="33" rx="9" fill="url(#brandGrad)"/>
+                    <g transform="translate(17,17)" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="0,-9.5 8.36,-4.56 8.36,4.56 0,9.5 -8.36,4.56 -8.36,-4.56"/>
+                        <line x1="-8.36" y1="-4.56" x2="0" y2="0"/>
+                        <line x1="8.36" y1="-4.56" x2="0" y2="0"/>
+                        <line x1="0" y1="0" x2="0" y2="9.5"/>
+                    </g>
+                </svg>
+                <div class="brand-text">
+                    <span id="appTitle" class="app-title">Vision Logistics</span>
+                    <span id="appSubtitle" class="app-subtitle">Container &amp; Border Control</span>
+                </div>
+            </div>
 
-        <!-- Settings Toggle -->
-        <div class="mb-3 text-end">
-            <button id="toggleSettings" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-gear me-1"></i> Settings</button>
-        </div>
+            <div id="sheetTabs" class="segmented-track" role="tablist">
+                <button class="seg-btn active" id="tabBtn0" data-tab-index="0" type="button" role="tab">2026</button>
+                <button class="seg-btn" id="tabBtn1" data-tab-index="1" type="button" role="tab">LOCAL EXPORT</button>
+            </div>
 
-        <!-- Settings Section -->
-        <div id="settingsContainer" class="settings-section hidden">
-            <h4 class="settings-header"><i class="fa-solid fa-key me-2"></i>Credentials & Configuration</h4>
-            <div class="row">
-                <div class="col-md-4 mb-3">
-                    <label class="form-label text-muted fw-bold small">Gemini API Key</label>
-                    <input type="password" id="geminiKey" class="form-control" placeholder="AIzaSy...">
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label class="form-label text-muted fw-bold small">Gemini AI Model</label>
-                    <input type="text" id="geminiModel" class="form-control" placeholder="gemini-3.1-flash-lite-preview">
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label class="form-label text-muted fw-bold small">Google Spreadsheet ID</label>
-                    <input type="text" id="spreadsheetId" class="form-control" placeholder="1piQv1mp...">
-                </div>
-            </div>
-            <div class="mb-3">
-                <label class="form-label text-muted fw-bold small">Google Service Account JSON</label>
-                <textarea id="serviceAccountJson" class="form-control" rows="4" placeholder='{"type": "service_account", ...}'></textarea>
-            </div>
-            <div class="d-flex gap-2">
-                <button id="saveSettings" class="btn btn-primary"><i class="fa-solid fa-save me-1"></i> Save Cache</button>
-                <button id="clearSettings" class="btn btn-danger"><i class="fa-solid fa-trash me-1"></i> Clear Cache</button>
-            </div>
-        </div>
+            <div class="header-spacer"></div>
 
-        <!-- Compact AI Data Entry Tool -->
-        <div class="card mb-4 shadow-sm">
-            <div class="card-header d-flex justify-content-between align-items-center py-2" style="background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);">
-                <span class="fs-6 fw-bold text-white"><i class="fa-solid fa-bolt me-2 text-white"></i>AI Data Entry Tool</span>
-                <button id="toggleDataEntry" class="btn btn-xs btn-outline-light py-0 px-2" style="font-size: 0.75rem;"><i class="fa-solid fa-minus me-1"></i>Collapse</button>
+            <div class="header-actions">
+                <button id="toggleAiEntryBtn" class="btn" type="button" title="Toggle AI Data Entry / OCR (Ctrl+O)">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span class="btn-label">AI Entry</span>
+                </button>
+                <button id="editModeToggleBtn" class="btn" type="button" title="Toggle Edit Mode (Ctrl+E)">
+                    <i id="editModeIcon" class="fa-solid fa-lock"></i>
+                    <span id="editModeLabel" class="btn-label">Edit: OFF</span>
+                </button>
+                <button id="toggleLogBtn" class="btn" type="button" title="Toggle Activity Log (Ctrl+L)">
+                    <i class="fa-solid fa-terminal"></i>
+                    <span class="btn-label">Log</span>
+                </button>
+                <button id="toggleSettings" class="btn" type="button" title="Toggle Settings (Ctrl+,)">
+                    <i class="fa-solid fa-gear"></i>
+                    <span class="btn-label">Settings</span>
+                </button>
+                <button id="themeToggleBtn" class="btn btn-icon" type="button" title="Switch Theme">
+                    <i id="themeIcon" class="fa-solid fa-moon"></i>
+                </button>
+                <button id="shortcutsBtn" class="btn btn-icon" type="button" title="Keyboard Shortcuts (F1)">
+                    <i class="fa-regular fa-circle-question"></i>
+                </button>
             </div>
-            <div id="dataEntryBody" class="card-body p-3">
-                <div class="row g-3 align-items-center">
-                    <!-- Step 1: Manifest Image -->
-                    <div class="col-md-4">
-                        <div id="dropZone" class="drop-zone border border-1 border-dashed rounded p-2 text-center" style="cursor: pointer; background-color: #f8f9fa; min-height: 48px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-                            <div>
-                                <i class="fa-solid fa-cloud-arrow-up text-primary me-1"></i>
-                                <span id="fileNameDisplay" class="small text-muted">Click or drop manifest image</span>
-                            </div>
-                            <input type="file" id="imageInput" class="d-none" accept="image/*">
-                            <img id="imagePreview" class="img-fluid rounded shadow-sm d-none mt-1 mx-auto" style="max-height: 40px; object-fit: contain;">
-                        </div>
-                    </div>
-                    <!-- Step 2: Invoice IDs -->
-                    <div class="col-md-4">
-                        <input type="text" id="invoiceIds" class="form-control form-control-sm" placeholder="Invoice IDs (comma or line separated)">
-                    </div>
-                    <!-- Step 3: Extract & Sync -->
-                    <div class="col-md-4">
-                        <button id="processBtn" class="btn btn-success btn-sm w-100 py-2"><i class="fa-solid fa-bolt me-1"></i>Extract & Sync</button>
-                    </div>
-                </div>
-                <!-- Optional Web URL input (collapsible/subtle link) -->
-                <div class="mt-2 d-flex justify-content-between align-items-center">
-                    <div id="urlInputContainer" class="hidden w-70">
-                        <input type="text" id="imagePathInput" class="form-control form-control-sm" placeholder="Image Web URL (https://...)">
-                    </div>
-                    <a href="#" id="toggleUrlInput" class="text-decoration-none small text-muted ms-auto"><i class="fa-solid fa-link me-1"></i>Use Web URL</a>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Red Invoice Alert Panel -->
-        <div id="redInvoiceAlertSection" class="card mb-2 hidden" style="border-left: 4px solid #dc3545; background-color: #fff8f8; box-shadow: 0 2px 8px rgba(220, 53, 69, 0.04);">
-            <div class="card-body py-2 px-3">
-                <div class="d-flex align-items-center justify-content-between flex-nowrap gap-2">
-                    <div class="d-flex align-items-center gap-2 min-width-0">
-                        <i class="fa-solid fa-triangle-exclamation text-danger fs-6 animate-pulse flex-shrink-0"></i>
-                        <span class="text-danger fw-bold text-nowrap" style="font-size: 0.8rem;">Unpassed:</span>
-                        <span class="text-muted text-truncate" style="font-size: 0.8rem;"><span id="redInvoiceCount" class="fw-bold text-danger">0</span> red</span>
-                    </div>
-                    <button id="toggleRedInvoiceList" class="btn btn-xs btn-outline-danger px-2.5 py-1 flex-shrink-0" style="border-radius: 12px; font-size: 0.7rem; font-weight: 600; padding: 2px 8px;"><i class="fa-solid fa-list me-1"></i>Show</button>
-                </div>
-                <div id="redInvoiceListContainer" class="mt-2 pt-2 border-top hidden">
-                    <p class="text-muted extra-small mb-2 fw-semibold" style="font-size: 0.7rem;"><i class="fa-solid fa-hand-pointer me-1"></i>Click to filter:</p>
-                    <div id="redInvoiceBadges" class="d-flex flex-wrap gap-1.5">
-                        <!-- Dynamic badges inserted here -->
-                    </div>
-                </div>
-            </div>
-        </div>
+        </header>
 
-        <!-- Green Invoice Alert Panel -->
-        <div id="greenInvoiceAlertSection" class="card mb-2 hidden" style="border-left: 4px solid #28a745; background-color: #f8fff9; box-shadow: 0 2px 8px rgba(40, 167, 69, 0.04);">
-            <div class="card-body py-2 px-3">
-                <div class="d-flex align-items-center justify-content-between flex-nowrap gap-2">
-                    <div class="d-flex align-items-center gap-2 min-width-0">
-                        <i class="fa-solid fa-circle-check text-success fs-6 flex-shrink-0"></i>
-                        <span class="text-success fw-bold text-nowrap" style="font-size: 0.8rem;">Crossing:</span>
-                        <span class="text-muted text-truncate" style="font-size: 0.8rem;"><span id="greenInvoiceCount" class="fw-bold text-success">0</span> green</span>
-                    </div>
-                    <button id="toggleGreenInvoiceList" class="btn btn-xs btn-outline-success px-2.5 py-1 flex-shrink-0" style="border-radius: 12px; font-size: 0.7rem; font-weight: 600; padding: 2px 8px;"><i class="fa-solid fa-list me-1"></i>Show</button>
+        <!-- =================================================================
+             Collapsible Settings Card (Hidden by default)
+             ================================================================= -->
+        <section id="settingsContainer" class="card-panel hidden">
+            <div class="card-panel-header">
+                <h2 class="card-title"><i class="fa-solid fa-key"></i>Configuration &amp; Credentials</h2>
+            </div>
+            <div class="settings-grid">
+                <div>
+                    <label class="field-label" for="geminiKey">Gemini API Key</label>
+                    <input type="password" id="geminiKey" class="form-input" placeholder="AIzaSy...">
                 </div>
-                <div id="greenInvoiceListContainer" class="mt-2 pt-2 border-top hidden">
-                    <p class="text-muted extra-small mb-2 fw-semibold" style="font-size: 0.7rem;"><i class="fa-solid fa-hand-pointer me-1"></i>Click to filter:</p>
-                    <div id="greenInvoiceBadges" class="d-flex flex-wrap gap-1.5">
-                        <!-- Dynamic badges inserted here -->
-                    </div>
+                <div>
+                    <label class="field-label" for="geminiModel">Gemini AI Model</label>
+                    <input type="text" id="geminiModel" class="form-input" placeholder="gemini-3.1-flash-lite-preview">
+                </div>
+                <div>
+                    <label class="field-label" for="spreadsheetId">Google Spreadsheet ID</label>
+                    <input type="text" id="spreadsheetId" class="form-input" placeholder="1piQv1mp...">
                 </div>
             </div>
-        </div>
+            <div>
+                <label class="field-label" for="serviceAccountJson">Google Service Account JSON</label>
+                <textarea id="serviceAccountJson" class="form-textarea" rows="4" placeholder='{"type": "service_account", ...}'></textarea>
+            </div>
+            <div class="settings-actions">
+                <button id="clearSettings" class="btn btn-danger" type="button"><i class="fa-solid fa-trash"></i>Clear Cache</button>
+                <button id="closeSettingsBtn" class="btn" type="button">Close</button>
+                <button id="saveSettings" class="btn btn-primary" type="button"><i class="fa-solid fa-floppy-disk"></i>Save &amp; Update Credentials</button>
+            </div>
+        </section>
 
-        <!-- Results Table -->
-        <div class="table-container">
-            <!-- Sheet Nav Tabs -->
-            <ul class="nav nav-pills mb-3" id="sheetTabs" role="tablist">
-                <li class="nav-item me-2" role="presentation">
-                    <button class="nav-link active" id="tabBtn0" data-tab-index="0" type="button" role="tab">
-                        <i class="fa-solid fa-ship me-2"></i>2026
+        <!-- =================================================================
+             Collapsible AI Data Entry Card (Hidden by default)
+             ================================================================= -->
+        <section id="aiEntryCard" class="card-panel hidden">
+            <div class="card-panel-header">
+                <h2 class="card-title"><i class="fa-solid fa-wand-magic-sparkles"></i>AI Manifest OCR Extraction</h2>
+            </div>
+            <div class="ai-entry-grid">
+                <div>
+                    <label class="field-label">Manifest Image</label>
+                    <div id="dropZone" class="drop-zone">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span id="fileNameDisplay" class="app-subtitle">Tap, drop, or paste manifest image</span>
+                        <input type="file" id="imageInput" class="hidden" accept="image/*">
+                        <img id="imagePreview" class="drop-zone-preview hidden" alt="Manifest preview">
+                    </div>
+                </div>
+                <div>
+                    <label class="field-label" for="invoiceIds">Invoice IDs (comma or line separated)</label>
+                    <input type="text" id="invoiceIds" class="form-input" placeholder="INV-2026-001, INV-2026-002">
+                </div>
+                <div>
+                    <button id="processBtn" class="btn btn-success" style="width: 100%; min-height: 38px;" type="button">
+                        <i class="fa-solid fa-bolt"></i>Extract &amp; Sync
                     </button>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="tabBtn1" data-tab-index="1" type="button" role="tab">
-                        <i class="fa-solid fa-truck me-2"></i>LOCAL EXPORT
-                    </button>
-                </li>
-            </ul>
-
-            <div class="table-controls d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
-                <h4 id="tableTitle" class="mb-0 text-secondary border-end pe-2 me-2 d-flex align-items-center">
-                    <i id="tableTitleIcon" class="fa-solid fa-ship me-2 text-primary"></i>
-                    <span id="tabTitleText">2026 Live Preview</span>
-                </h4>
-                <div class="d-flex gap-2 align-items-center flex-wrap">
-                    <div class="position-relative" style="min-width: 200px; flex: 1 1 200px;">
-                        <input type="text" id="searchInput" class="form-control form-control-sm pe-4" placeholder="Search table...">
-                        <button id="clearSearchInput" class="btn btn-link btn-sm position-absolute end-0 top-50 translate-middle-y text-muted p-0 me-2 border-0 shadow-none hidden" style="line-height: 1;"><i class="fa-solid fa-circle-xmark"></i></button>
-                    </div>
-                    <button id="editModeToggleBtn" class="btn btn-outline-warning btn-sm text-nowrap"><i class="fa-solid fa-pen-to-square me-1"></i>Edit Mode</button>
-                    <button id="fetchBtn" class="btn btn-outline-info btn-sm text-nowrap"><i class="fa-solid fa-rotate me-1"></i>Refresh Data</button>
                 </div>
             </div>
+            <div class="ai-url-row">
+                <div id="urlInputContainer" class="hidden" style="flex: 1 1 auto;">
+                    <input type="text" id="imagePathInput" class="form-input" placeholder="Image Web URL (https://...)">
+                </div>
+                <a href="#" id="toggleUrlInput" class="ai-url-link"><i class="fa-solid fa-link"></i> Use Web URL</a>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             Collapsible Activity Console Card (Hidden by default)
+             ================================================================= -->
+        <section id="logCard" class="card-panel hidden">
+            <div class="card-panel-header">
+                <h2 class="card-title"><i class="fa-solid fa-terminal"></i>Activity Console</h2>
+                <button id="clearLogBtn" class="btn btn-subtle" type="button">Clear</button>
+            </div>
+            <div id="log" class="log-console"></div>
+        </section>
+
+        <!-- =================================================================
+             4-Card KPI Summary Strip
+             ================================================================= -->
+        <section id="kpiStrip" class="kpi-strip">
+            <div id="kpiTotalCard" class="kpi-card kpi-slate" role="button" tabindex="0">
+                <div class="kpi-icon-badge"><i class="fa-solid fa-cube"></i></div>
+                <div class="kpi-content">
+                    <div class="kpi-top-row">
+                        <span class="kpi-title">Total Shipments</span>
+                    </div>
+                    <div class="kpi-val-row">
+                        <span id="kpiTotalCount" class="kpi-value">0</span>
+                        <span class="kpi-subtitle">Tap to show all</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="kpiRedCard" class="kpi-card kpi-danger kpi-muted" role="button" tabindex="0">
+                <div class="kpi-icon-badge"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="kpi-content">
+                    <div class="kpi-top-row">
+                        <span class="kpi-title">Red Alerts</span>
+                        <i id="kpiRedChevron" class="fa-solid fa-chevron-down kpi-chevron hidden"></i>
+                    </div>
+                    <div class="kpi-val-row">
+                        <span id="kpiRedCount" class="kpi-value">0</span>
+                        <span class="kpi-subtitle">Yet to cross</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="kpiUndecidedCard" class="kpi-card kpi-warning kpi-muted" role="button" tabindex="0">
+                <div class="kpi-icon-badge"><i class="fa-regular fa-clock"></i></div>
+                <div class="kpi-content">
+                    <div class="kpi-top-row">
+                        <span class="kpi-title">Undecided Date</span>
+                        <i id="kpiUndecidedChevron" class="fa-solid fa-chevron-down kpi-chevron hidden"></i>
+                    </div>
+                    <div class="kpi-val-row">
+                        <span id="kpiUndecidedCount" class="kpi-value">0</span>
+                        <span class="kpi-subtitle">Blank crossing date</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="kpiTodayCard" class="kpi-card kpi-success kpi-muted" role="button" tabindex="0">
+                <div class="kpi-icon-badge"><i class="fa-regular fa-circle-check"></i></div>
+                <div class="kpi-content">
+                    <div class="kpi-top-row">
+                        <span class="kpi-title">Crossing Today</span>
+                        <i id="kpiTodayChevron" class="fa-solid fa-chevron-down kpi-chevron hidden"></i>
+                    </div>
+                    <div class="kpi-val-row">
+                        <span id="kpiTodayCount" class="kpi-value">0</span>
+                        <span class="kpi-subtitle">Scheduled today</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================
+             3 Collapsible Invoice Pill Drawers (One open at a time)
+             ================================================================= -->
+        <section id="alertDrawerRed" class="alert-drawer alert-drawer-red hidden">
+            <div class="alert-drawer-header">
+                <span id="redDrawerLabel" class="alert-drawer-label">0 red invoice(s) yet to cross border — tap any invoice pill to filter</span>
+                <button id="closeRedDrawerBtn" class="btn btn-subtle" type="button">Hide</button>
+            </div>
+            <div id="redInvoiceBadges" class="badges-wrap"></div>
+        </section>
+
+        <section id="alertDrawerAmber" class="alert-drawer alert-drawer-amber hidden">
+            <div class="alert-drawer-header">
+                <span id="undecidedDrawerLabel" class="alert-drawer-label">0 invoice(s) with blank crossing date — tap any invoice pill to filter</span>
+                <button id="closeAmberDrawerBtn" class="btn btn-subtle" type="button">Hide</button>
+            </div>
+            <div id="undecidedInvoiceBadges" class="badges-wrap"></div>
+        </section>
+
+        <section id="alertDrawerGreen" class="alert-drawer alert-drawer-green hidden">
+            <div class="alert-drawer-header">
+                <span id="todayDrawerLabel" class="alert-drawer-label">0 invoice(s) crossing today — tap any invoice pill to filter</span>
+                <button id="closeGreenDrawerBtn" class="btn btn-subtle" type="button">Hide</button>
+            </div>
+            <div id="greenInvoiceBadges" class="badges-wrap"></div>
+        </section>
+
+        <!-- =================================================================
+             Elevated Table Card (Toolbar + Data Table)
+             ================================================================= -->
+        <section id="tableCard" class="table-card">
+            <div class="table-toolbar">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="searchInput" class="form-input search-input" placeholder="Search client, invoice no, ref no, container... (Ctrl+F)">
+                    <button id="clearSearchInput" class="clear-search-btn hidden" type="button" title="Clear search">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                </div>
+                <span id="rowCountPill" class="row-count-pill">0 rows</span>
+                <button id="fetchBtn" class="btn btn-primary sync-btn" type="button" title="Sync active sheet (F5 / Ctrl+R) | Sync both (Ctrl+Shift+R)">
+                    <i id="fetchBtnIcon" class="fa-solid fa-rotate"></i>
+                    <span id="fetchBtnText">Sync 2026</span>
+                </button>
+            </div>
+
             <div class="table-responsive">
-                <table id="resultsTable" class="table table-hover table-striped mb-0">
+                <table id="resultsTable">
                     <thead>
                         <tr id="tableHeader"></tr>
                     </thead>
                     <tbody id="tableBody"></tbody>
                 </table>
             </div>
-        </div>
+        </section>
+    </div>
 
-        <!-- Logs -->
-        <div class="card mt-4">
-            <div class="card-header" style="background: linear-gradient(to right, #434343 0%, #000000 100%);"><i class="fa-solid fa-terminal me-2"></i>System Log</div>
-            <div class="card-body p-0">
-                <div id="log" class="log-container rounded-bottom" style="border-top-left-radius: 0; border-top-right-radius: 0;"></div>
+    <!-- =====================================================================
+         Cross / Revise Date Picker Modal
+         ===================================================================== -->
+    <div id="crossDateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="crossModalTitle">
+        <div class="modal-card">
+            <div class="modal-title-row">
+                <div class="modal-icon-badge"><i class="fa-regular fa-calendar"></i></div>
+                <div>
+                    <h3 id="crossModalTitle" class="modal-title">Commit Border Crossing Date</h3>
+                    <div id="crossModalSubtitle" class="modal-subtitle">Invoice</div>
+                </div>
+            </div>
+
+            <div>
+                <label class="field-label" for="crossDateInput">Crossing Date (DD-MMM-YYYY)</label>
+                <input type="text" id="crossDateInput" class="form-input" placeholder="Select date...">
+            </div>
+
+            <div class="quick-date-row">
+                <button id="quickYesterday" class="btn btn-subtle" type="button">Yesterday</button>
+                <button id="quickToday" class="btn btn-subtle" type="button">Today</button>
+                <button id="quickTomorrow" class="btn btn-subtle" type="button">Tomorrow</button>
+            </div>
+
+            <div class="modal-footer">
+                <button id="crossCancelBtn" class="btn" type="button">Cancel</button>
+                <button id="crossConfirmBtn" class="btn btn-success" type="button">Confirm Date</button>
             </div>
         </div>
     </div>
+
+    <!-- =====================================================================
+         Keyboard Shortcuts Help Modal
+         ===================================================================== -->
+    <div id="shortcutsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shortcutsModalTitle">
+        <div class="modal-card">
+            <div class="modal-title-row">
+                <div class="modal-icon-badge"><i class="fa-regular fa-circle-question"></i></div>
+                <div>
+                    <h3 id="shortcutsModalTitle" class="modal-title">Keyboard Shortcuts</h3>
+                    <div class="modal-subtitle">Desktop &amp; external keyboard quick actions</div>
+                </div>
+            </div>
+            <table class="shortcuts-table">
+                <tr><td>F5 / Ctrl+R</td><td>Sync active sheet</td></tr>
+                <tr><td>Ctrl+Shift+R</td><td>Sync both sheets</td></tr>
+                <tr><td>Ctrl+O</td><td>Toggle AI Data Entry (OCR)</td></tr>
+                <tr><td>Ctrl+1 / Ctrl+2</td><td>Switch to 2026 / LOCAL EXPORT</td></tr>
+                <tr><td>Ctrl+F</td><td>Focus &amp; select search bar</td></tr>
+                <tr><td>Esc</td><td>Clear filter or close open panel/modal</td></tr>
+                <tr><td>Ctrl+E</td><td>Toggle Edit Mode</td></tr>
+                <tr><td>Ctrl+L</td><td>Toggle Activity Console</td></tr>
+                <tr><td>Ctrl+,</td><td>Toggle Settings</td></tr>
+                <tr><td>F1</td><td>Show this shortcuts reference</td></tr>
+            </table>
+            <div class="modal-footer">
+                <button id="closeShortcutsBtn" class="btn btn-primary" type="button">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         Bottom Status Bar
+         ===================================================================== -->
+    <footer id="statusBar" class="status-bar">
+        <span id="statusMessageLabel" class="status-message">Ready</span>
+        <span id="shortcutHintLabel" class="shortcut-hint">F5 Sync &nbsp;&middot;&nbsp; Ctrl+F Search &nbsp;&middot;&nbsp; Ctrl+1/2 Switch Sheet &nbsp;&middot;&nbsp; Ctrl+E Edit Mode &nbsp;&middot;&nbsp; F1 Help</span>
+    </footer>
 
     <script src="app.js"></script>
 </body>

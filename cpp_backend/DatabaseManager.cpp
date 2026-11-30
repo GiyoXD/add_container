@@ -69,6 +69,11 @@ bool DatabaseManager::setupDatabase() {
     // Migration: Add sheet_name column if it doesn't exist
     query.exec("ALTER TABLE sheet_cache ADD COLUMN sheet_name TEXT DEFAULT '2026';");
 
+    // Performance tuning: WAL mode + composite index for fast incremental cache patching
+    query.exec("PRAGMA journal_mode=WAL;");
+    query.exec("PRAGMA synchronous=NORMAL;");
+    query.exec("CREATE INDEX IF NOT EXISTS idx_sheet_cache_sheet_row ON sheet_cache(sheet_name, row_idx);");
+
     return true;
 }
 
@@ -186,11 +191,15 @@ bool DatabaseManager::saveSheetCache(const QString& sheetName, const QList<QList
 
     for (int r = 0; r < rows.size(); ++r) {
         for (int c = 0; c < rows[r].size(); ++c) {
+            const CellData& cell = rows[r][c];
+            if (cell.value.isEmpty() && cell.bgColor == Qt::white) {
+                continue;
+            }
             query.addBindValue(sheetName);
             query.addBindValue(r);
             query.addBindValue(c);
-            query.addBindValue(rows[r][c].value);
-            query.addBindValue(rows[r][c].bgColor.name());
+            query.addBindValue(cell.value);
+            query.addBindValue(cell.bgColor.name());
             if (!query.exec()) {
                 qWarning() << "Error caching sheet data:" << query.lastError().text();
                 m_db.rollback();
@@ -203,6 +212,65 @@ bool DatabaseManager::saveSheetCache(const QString& sheetName, const QList<QList
 
 bool DatabaseManager::saveSheetCache(const QList<QList<CellData>>& rows) {
     return saveSheetCache("2026", rows);
+}
+
+bool DatabaseManager::patchSheetCache(const QString& sheetName, const QList<int>& changedRows, const QList<QList<CellData>>& allRows, int newTotalRows) {
+    if (changedRows.isEmpty() && newTotalRows < 0) return true;
+
+    if (!m_db.transaction()) {
+        qWarning() << "Failed to begin patch transaction:" << m_db.lastError().text();
+        return false;
+    }
+
+    if (newTotalRows >= 0) {
+        QSqlQuery trimQuery;
+        trimQuery.prepare("DELETE FROM sheet_cache WHERE sheet_name = ? AND row_idx >= ?");
+        trimQuery.addBindValue(sheetName);
+        trimQuery.addBindValue(newTotalRows);
+        if (!trimQuery.exec()) {
+            qWarning() << "Error trimming sheet cache:" << trimQuery.lastError().text();
+            m_db.rollback();
+            return false;
+        }
+    }
+
+    QSqlQuery delRowQuery;
+    delRowQuery.prepare("DELETE FROM sheet_cache WHERE sheet_name = ? AND row_idx = ?");
+
+    QSqlQuery insQuery;
+    insQuery.prepare("INSERT INTO sheet_cache (sheet_name, row_idx, col_idx, value, color) VALUES (?, ?, ?, ?, ?)");
+
+    for (int r : changedRows) {
+        if (r < 0 || r >= allRows.size()) continue;
+
+        delRowQuery.addBindValue(sheetName);
+        delRowQuery.addBindValue(r);
+        if (!delRowQuery.exec()) {
+            qWarning() << "Error deleting row in patchSheetCache:" << delRowQuery.lastError().text();
+            m_db.rollback();
+            return false;
+        }
+
+        const QList<CellData>& row = allRows[r];
+        for (int c = 0; c < row.size(); ++c) {
+            const CellData& cell = row[c];
+            if (cell.value.isEmpty() && cell.bgColor == Qt::white) {
+                continue;
+            }
+            insQuery.addBindValue(sheetName);
+            insQuery.addBindValue(r);
+            insQuery.addBindValue(c);
+            insQuery.addBindValue(cell.value);
+            insQuery.addBindValue(cell.bgColor.name());
+            if (!insQuery.exec()) {
+                qWarning() << "Error inserting cell in patchSheetCache:" << insQuery.lastError().text();
+                m_db.rollback();
+                return false;
+            }
+        }
+    }
+
+    return m_db.commit();
 }
 
 QList<QList<CellData>> DatabaseManager::loadSheetCache(const QString& sheetName) {
